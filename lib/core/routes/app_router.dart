@@ -6,12 +6,25 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/calendar/screens/calendar_screen.dart';
+import '../../features/calendar/screens/day_entries_screen.dart';
+import '../../features/calendar/screens/log_emotion_screen.dart';
 import '../../features/feed/screens/feed_screen.dart';
-import '../../features/groups/screens/chat_list_screen.dart';
+import '../../features/groups/screens/group_chat_screen.dart';
+import '../../features/groups/screens/group_editor_screen.dart';
+import '../../features/groups/screens/group_info_screen.dart';
+import '../../features/groups/screens/groups_screen.dart';
+import '../../features/insights/screens/emotions_index_screen.dart';
+import '../../features/notifications/screens/notifications_screen.dart';
+import '../../features/posts/screens/create_post_screen.dart';
+import '../../features/profile/screens/edit_profile_screen.dart';
+import '../../features/profile/screens/invite_friends_screen.dart';
+import '../../features/profile/screens/my_posts_screen.dart';
+import '../../features/profile/screens/notification_settings_screen.dart';
+import '../../features/profile/screens/themes_screen.dart';
 import '../../features/invite/screens/invite_code_screen.dart';
 import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/onboarding/screens/splash_screen.dart';
-import '../../features/profile/screens/profile_screen.dart';
+import '../../features/profile/screens/settings_screen.dart';
 import '../config/dev_flags.dart';
 import 'app_routes.dart';
 import 'auth_state_notifier.dart';
@@ -57,6 +70,70 @@ class AppRouter {
           path: AppRoutes.resetPassword,
           builder: (_, _) => const ResetPasswordScreen(),
         ),
+        GoRoute(
+          path: AppRoutes.notifications,
+          builder: (_, _) => const NotificationsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.createPost,
+          builder: (_, _) => const CreatePostScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.logEmotion,
+          builder: (_, state) =>
+              LogEmotionScreen(day: state.extra as DateTime?),
+        ),
+        GoRoute(
+          path: AppRoutes.dayEntries,
+          builder: (_, state) =>
+              DayEntriesScreen(day: state.extra as DateTime? ?? DateTime.now()),
+        ),
+        GoRoute(
+          path: AppRoutes.insights,
+          builder: (_, _) => const EmotionsIndexScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.newGroup,
+          builder: (_, _) => const GroupEditorScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.groupChat,
+          builder: (_, state) => GroupChatScreen(
+            groupId: state.pathParameters[AppRoutes.groupIdParam]!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.groupInfo,
+          builder: (_, state) => GroupInfoScreen(
+            groupId: state.pathParameters[AppRoutes.groupIdParam]!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.editGroup,
+          builder: (_, state) => GroupEditorScreen(
+            groupId: state.pathParameters[AppRoutes.groupIdParam],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.editProfile,
+          builder: (_, _) => const EditProfileScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.inviteFriends,
+          builder: (_, _) => const InviteFriendsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.myPosts,
+          builder: (_, _) => const MyPostsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.themes,
+          builder: (_, _) => const ThemesScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.notificationSettings,
+          builder: (_, _) => const NotificationSettingsScreen(),
+        ),
         StatefulShellRoute.indexedStack(
           builder: (_, _, shell) => HomeShell(navigationShell: shell),
           branches: [
@@ -71,14 +148,6 @@ class AppRouter {
             StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: AppRoutes.chat,
-                  builder: (_, _) => const ChatListScreen(),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
                   path: AppRoutes.calendar,
                   builder: (_, _) => const CalendarScreen(),
                 ),
@@ -87,8 +156,16 @@ class AppRouter {
             StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: AppRoutes.profile,
-                  builder: (_, _) => const ProfileScreen(),
+                  path: AppRoutes.groups,
+                  builder: (_, _) => const GroupsScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.settings,
+                  builder: (_, _) => const SettingsScreen(),
                 ),
               ],
             ),
@@ -98,7 +175,7 @@ class AppRouter {
     );
   }
 
-  final AuthStateNotifier _auth;
+  final RouterAuth _auth;
   late final GoRouter router;
 
   String? _redirect(BuildContext context, GoRouterState state) {

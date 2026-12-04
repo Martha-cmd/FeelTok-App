@@ -1,0 +1,89 @@
+import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/constants/hi_six_theme.dart';
+import '../../../core/styles/app_spacing.dart';
+import '../../../core/styles/app_text_styles.dart';
+import '../../../core/utils/date_labels.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_text_field.dart';
+import '../../../widgets/hi_six_picker.dart';
+import '../../../widgets/page_scaffold.dart';
+import '../data/emotion_log_store.dart';
+
+/// Logs how the person feels on a day. The note is optional.
+class LogEmotionScreen extends StatefulWidget {
+  const LogEmotionScreen({super.key, this.day});
+
+  /// The day to log for. Today when null.
+  final DateTime? day;
+
+  @override
+  State<LogEmotionScreen> createState() => _LogEmotionScreenState();
+}
+
+class _LogEmotionScreenState extends State<LogEmotionScreen> {
+  static const int _maxNote = 280;
+
+  final TextEditingController _note = TextEditingController();
+
+  HiSixTheme? _theme;
+  bool _themeMissing = false;
+
+  DateTime get _day => widget.day ?? DateTime.now();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_theme == null) {
+      setState(() => _themeMissing = true);
+      return;
+    }
+    EmotionLogStore.instance.add(theme: _theme!, date: _day, note: _note.text);
+    context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageScaffold(
+      title: 'Log emotion',
+      topPadding: AppSpacing.xl,
+      children: [
+        Text(
+          DateLabels.dayLong(_day),
+          style: AppTextStyles.subhead.secondary(context),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text('How are you feeling?', style: AppTextStyles.label),
+        const SizedBox(height: AppSpacing.md),
+        HiSixPicker(
+          selected: _theme,
+          onChanged: (theme) => setState(() {
+            _theme = theme;
+            _themeMissing = false;
+          }),
+        ),
+        if (_themeMissing) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text('Choose how you feel.', style: AppTextStyles.error),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+        AppTextField(
+          controller: _note,
+          label: 'Note (optional)',
+          placeholder: 'What made you feel this way?',
+          maxLines: 4,
+          maxLength: _maxNote,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        AppButton(label: 'Save', onPressed: _save),
+      ],
+    );
+  }
+}

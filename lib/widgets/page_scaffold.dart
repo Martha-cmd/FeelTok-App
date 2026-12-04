@@ -1,28 +1,35 @@
 import 'package:flutter/cupertino.dart';
 
-import '../core/styles/app_colors.dart';
+import '../core/styles/app_palette.dart';
 import '../core/styles/app_spacing.dart';
+import 'app_navigation_bar.dart';
 
-/// Page frame shared by the invite, sign-up, sign-in and password screens:
-/// a transparent back bar, a scrollable column and tap-to-dismiss keyboard.
-class FormScreen extends StatelessWidget {
-  const FormScreen({super.key, required this.children});
+/// Page frame for pushed screens: a transparent back bar with an optional
+/// title, a scrollable column, and tap-to-dismiss keyboard.
+class PageScaffold extends StatelessWidget {
+  const PageScaffold({
+    super.key,
+    required this.children,
+    this.title,
+    this.trailing,
+    this.topPadding = AppSpacing.xxl,
+  });
 
   final List<Widget> children;
+  final String? title;
+  final Widget? trailing;
+  final double topPadding;
 
   static const double _maxWidth = 420;
 
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      backgroundColor: AppColors.white,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: CupertinoColors.transparent,
-        border: null,
-        automaticallyImplyLeading: false,
-        leading: Navigator.canPop(context)
-            ? const CupertinoNavigationBarBackButton(color: AppColors.black)
-            : null,
+      backgroundColor: context.palette.background,
+      navigationBar: buildAppNavigationBar(
+        context,
+        title: title,
+        trailing: trailing,
       ),
       child: SafeArea(
         child: GestureDetector(
@@ -35,9 +42,9 @@ class FormScreen extends StatelessWidget {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.xl,
-                  AppSpacing.xxl,
+                  topPadding,
                   AppSpacing.xl,
                   AppSpacing.xl,
                 ),

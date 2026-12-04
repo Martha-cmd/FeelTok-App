@@ -12,7 +12,7 @@ class MissingConfigApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.of(Brightness.light),
       home: CupertinoPageScaffold(
         child: SafeArea(
           child: Center(

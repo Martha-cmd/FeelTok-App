@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import '../core/styles/app_colors.dart';
+import '../core/styles/app_palette.dart';
 import '../core/styles/app_spacing.dart';
 import '../core/styles/app_text_styles.dart';
 
@@ -77,7 +78,8 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
   @override
   Widget build(BuildContext context) {
     final error = widget.state.errorText;
-    final borderColor = error == null ? AppColors.border : AppColors.red;
+    final palette = context.palette;
+    final borderColor = error == null ? palette.border : AppColors.red;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,9 +90,10 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
           controller: widget.controller,
           placeholder: widget.placeholder,
           placeholderStyle: AppTextStyles.body.copyWith(
-            color: AppColors.placeholder,
+            color: palette.placeholder,
           ),
-          style: AppTextStyles.body,
+          style: AppTextStyles.body.copyWith(color: palette.label),
+          cursorColor: palette.label,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
@@ -109,9 +112,9 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
             horizontal: AppSpacing.lg,
             vertical: 12,
           ),
-          suffix: widget.isPassword ? _visibilityToggle() : null,
+          suffix: widget.isPassword ? _visibilityToggle(context) : null,
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: palette.background,
             borderRadius: BorderRadius.circular(AppRadii.input),
             border: Border.all(
               color: borderColor,
@@ -128,7 +131,7 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
     );
   }
 
-  Widget _visibilityToggle() {
+  Widget _visibilityToggle(BuildContext context) {
     return CupertinoButton(
       padding: EdgeInsets.zero,
       minimumSize: const Size(AppSizes.controlHeight, AppSizes.controlHeight),
@@ -136,7 +139,7 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
       child: Icon(
         _hidden ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
         size: 18,
-        color: AppColors.textSecondary,
+        color: context.palette.secondaryLabel,
       ),
     );
   }
@@ -150,7 +153,7 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
           valueListenable: widget.controller,
           builder: (_, value, _) => Text(
             '${value.text.length} / ${widget.maxLength}',
-            style: AppTextStyles.caption,
+            style: AppTextStyles.caption.secondary(context),
           ),
         ),
       ),

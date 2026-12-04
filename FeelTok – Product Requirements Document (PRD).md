@@ -176,7 +176,7 @@ Open decision D1 (section 16): whether posting a Hi Six post also creates an emo
 2. The admin sees all users with registration date and status, opens a user and sees recent activity.
 3. The admin can add curated stories and create invite codes (until FA-13 exists).
 
-The home navigation has four tabs: Feed, Chat, Calendar and Profile, with a floating bar and a green "+" button.
+The home navigation has four tabs: Feed, Calendar, Groups and Settings (D15), with a floating bar and a green "+" button. The "+" button opens a sheet with "Post a Hi Six" and "Log an emotion". The Settings tab holds the profile card.
 
 ## 7. Functional requirements
 
@@ -338,7 +338,7 @@ The designs live in Figma (file key `U3cveNB5WbCOArGOtNp7IT`). The major screens
 | Avatar pink | `#EBA1A1` |
 | Input fields | Height 44, radius 20, 0.5 black stroke |
 | Cards | Radius 8 |
-| Floating bottom bar | 290 by 55, radius 40, green "+" circle in the middle, green indicator under the active tab |
+| Floating bottom bar | 340 by 64, radius 40, icon and text label per tab, green "+" circle in the middle, green indicator under the active tab |
 | Screen size used for design | 390 by 844 |
 
 Spacing steps proposed for code: 4, 8, 12, 16, 24, 32. Radii: 8 (cards), 20 (inputs), 40 (bar).
@@ -349,16 +349,16 @@ Spacing steps proposed for code: 4, 8, 12, 16, 24, 32. Radii: 8 (cards), 20 (inp
 | --- | --- | --- |
 | Start | Splash, three onboarding screens, enter invite code | FA-1 |
 | Auth | Story-based registration, login, forgot password, reset password | FA-3 |
-| Home | Feed with emotion filter and green "+" button, create post, empty state | FA-4, FA-5 |
-| Calendar | Logged days with Emotions Block card, empty state, log emotion | FA-6 |
-| Insights | Emotions Index with week and month toggle, total logged, streak, per-theme bars | FA-9 |
-| Chat | Group list, create group, group chat, group info, edit group, delete-group confirmation, empty state | FA-10 |
-| Profile and settings | Profile, edit profile, notification settings, theme, log out confirmation, delete account | FA-3 |
+| Home | Feed with theme filter (action sheet) and green "+" button, create post, loading, empty and error states, notifications bell | FA-4, FA-5 |
+| Calendar | Logged days with Emotions Block card, day entries, empty state, log emotion | FA-6 |
+| Insights | Emotions Index with week and month toggle, total logged, streak, per-theme bars, opened from the Calendar screen | FA-9 |
+| Groups | Group list, create group, group chat, group info, edit group, delete-group confirmation, empty state | FA-10 |
+| Settings | Settings with profile card, edit profile, my posts, notification settings, themes (System, Light, Dark), log out confirmation, delete account confirmation | FA-3, FA-4 |
 | Notifications | Notifications list and empty state (sample data only) | FA-12 |
-| Invite | Invite a friend (future) | FA-13 |
+| Invite | Invite Friends with a sample code (screen only, D17) | FA-13 |
 | Admin (web) | Admin login, users list, user detail | FA-11, still to be wireframed |
 
-The bottom bar has four tabs: Feed (home), Chat, Calendar, Profile. Do not add other tabs.
+The bottom bar has four tabs: Feed (home), Calendar, Groups, Settings. Do not add other tabs.
 
 **Design links**
 
@@ -625,11 +625,14 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D5 | Final Flutter confirmation from all three students | Flutter, with the team's agreement recorded |
 | D6 | Final submission date | 10 Dec until told otherwise |
 | D7 | Which Zephyr edition does the lecturer expect, and is she added to Jira? | Ask the lecturer |
-| D8 | Is a Theme (light and dark) setting required? | Light only for the demo; the screen is Could |
+| D8 | Is a Theme (light and dark) setting required? | Settled 4 Dec (D16): yes. The app follows the device by default, and a Themes screen offers System, Light and Dark |
 | D9 | Who builds the log-emotion screen? | Person C, under FA-6 |
 | D10 | Registration fields and sign-in identifier | Settled 4 Dec: Figma fields (username, email, password, confirm password) plus a story field; sign in with email only |
 | D11 | State management | Settled 4 Dec for now: no state-management package; plain `ChangeNotifier` for auth state. Revisit Riverpod (D5) when the team confirms |
 | D14 | Mock backend while building UIs | Temporary, settled 4 Dec: with `DevFlags.mockBackend` on, any six-character code is accepted and sign-up, sign-in and the password screens succeed without Supabase. This is a deliberate exception to the server-side invite check (section 12) and must be switched off, and the Supabase pieces built, before FA-1 and FA-3 can be marked Done |
+| D15 | Tab bar order and fourth tab | Settled 4 Dec: Feed, Calendar, Groups, Settings (Figma order). The Settings tab holds the profile card |
+| D16 | Dark theme | Settled 4 Dec: colours come from a light and a dark palette; the choice is held in memory only, so it resets when the app closes. Remembering it needs the `shared_preferences` package, to be agreed first |
+| D17 | Figma extras not in the data model | Settled 4 Dec: the Invite Friends screen is built with a sample code (screen only, FA-13 stays future; Share copies the invite message because real sharing needs a package). Feed cards use the six Hi Six themes, not the Figma moods. Photos on posts and "Share with" are not built. The heart on a post is a screen-only like (D3) |
 | D12 | Folder layout | Settled 4 Dec: the layout in section 13 (`core/styles`, `core/routes`, `screens/` and `widget/` per feature) replaces the earlier proposal |
 | D13 | Apple HIG over Figma | Settled 4 Dec: Apple's iOS type scale and 44-point touch targets apply even where Figma differs. This adds Semibold and Bold weights to Geist and text labels to the tab bar |
 

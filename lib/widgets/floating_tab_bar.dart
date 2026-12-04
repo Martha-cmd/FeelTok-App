@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../core/styles/app_colors.dart';
+import '../core/styles/app_palette.dart';
 import '../core/styles/app_spacing.dart';
 import '../core/styles/app_text_styles.dart';
 
@@ -12,8 +13,8 @@ class _TabItem {
   final String label;
 }
 
-/// The floating bottom bar: Feed and Chat on the left, a green "+" button in
-/// the middle, Calendar and Profile on the right.
+/// The floating bottom bar: Feed and Calendar on the left, a green "+" button
+/// in the middle, Groups and Settings on the right.
 class FloatingTabBar extends StatelessWidget {
   const FloatingTabBar({
     super.key,
@@ -28,13 +29,9 @@ class FloatingTabBar extends StatelessWidget {
 
   static const List<_TabItem> _tabs = [
     _TabItem(CupertinoIcons.house, CupertinoIcons.house_fill, 'Feed'),
-    _TabItem(
-      CupertinoIcons.chat_bubble_2,
-      CupertinoIcons.chat_bubble_2_fill,
-      'Chat',
-    ),
     _TabItem(CupertinoIcons.calendar, CupertinoIcons.calendar, 'Calendar'),
-    _TabItem(CupertinoIcons.person, CupertinoIcons.person_fill, 'Profile'),
+    _TabItem(CupertinoIcons.person_2, CupertinoIcons.person_2_fill, 'Groups'),
+    _TabItem(CupertinoIcons.gear, CupertinoIcons.gear_solid, 'Settings'),
   ];
 
   @override
@@ -43,7 +40,7 @@ class FloatingTabBar extends StatelessWidget {
       width: AppSizes.tabBarWidth,
       height: AppSizes.tabBarHeight,
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadii.bar),
         boxShadow: const [
           BoxShadow(
@@ -53,13 +50,24 @@ class FloatingTabBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(children: [_tab(0), _tab(1), _addButton(), _tab(2), _tab(3)]),
+      child: Row(
+        children: [
+          _tab(context, 0),
+          _tab(context, 1),
+          _addButton(),
+          _tab(context, 2),
+          _tab(context, 3),
+        ],
+      ),
     );
   }
 
-  Widget _tab(int index) {
+  Widget _tab(BuildContext context, int index) {
     final tab = _tabs[index];
     final isActive = index == currentIndex;
+    final color = isActive
+        ? context.palette.label
+        : context.palette.secondaryLabel;
 
     return Expanded(
       child: Semantics(
@@ -75,18 +83,17 @@ class FloatingTabBar extends StatelessWidget {
             children: [
               Icon(
                 isActive ? tab.activeIcon : tab.icon,
-                size: 22,
-                color: isActive ? AppColors.black : AppColors.textSecondary,
+                size: 24,
+                color: color,
               ),
+              const SizedBox(height: 2),
               ExcludeSemantics(
                 child: Text(
                   tab.label,
-                  style: AppTextStyles.tabLabel.copyWith(
-                    color: isActive ? AppColors.black : AppColors.textSecondary,
-                  ),
+                  style: AppTextStyles.tabLabel.copyWith(color: color),
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: isActive ? 16 : 0,
@@ -120,8 +127,8 @@ class FloatingTabBar extends StatelessWidget {
           ),
           child: const Icon(
             CupertinoIcons.add,
-            size: 24,
-            color: AppColors.black,
+            size: 26,
+            color: AppColors.onAccent,
           ),
         ),
       ),

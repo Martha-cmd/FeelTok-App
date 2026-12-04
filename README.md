@@ -27,18 +27,18 @@ A Super Admin monitors users and their activity.
 
 ## Feature status
 
-No story is complete yet. The app foundation (theme, router, Supabase client, bottom bar) and the splash, onboarding, invite code, registration, sign-in, forgot password and reset password screens are built. They still need the Supabase side (`verify_invite_code`, the `register` Edge Function and the `profiles` table) before FA-1 and FA-3 can be tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
+No story is complete yet. All the screens are built and run on sample data while `DevFlags.mockBackend` is on (see below): onboarding, invite code, auth, feed, create post, notifications, calendar, Emotions Index, groups and chat, and settings. Nothing is saved to Supabase yet. The Supabase side (`verify_invite_code`, the `register` and `delete-account` Edge Functions, the tables and Row Level Security) is still to be built before any story can be tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
 
 | Key   | Story                                 | Priority | Status      |
 | ----- | ------------------------------------- | -------- | ----------- |
 | FA-1  | Invite-only code verification         | Must     | In progress (screens built, server function pending) |
 | FA-3  | Story-based registration and login    | Must     | In progress (screens built, Edge Function pending) |
-| FA-4  | Create Hi Six post                    | Must     | Not started |
-| FA-5  | Feed and emotion filters              | Must     | Not started |
+| FA-4  | Create Hi Six post                    | Must     | In progress (screens built with sample data) |
+| FA-5  | Feed and emotion filters              | Must     | In progress (screens built with sample data) |
 | FA-11 | Super Admin panel                     | Must     | Not started |
-| FA-6  | Happiness Calendar and Emotions Block | Should   | Not started |
-| FA-9  | Emotions Index Dashboard              | Should   | Not started |
-| FA-10 | Groups and real-time chat             | Should   | Not started |
+| FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (screens built with sample data) |
+| FA-9  | Emotions Index Dashboard              | Should   | In progress (screens built with sample data) |
+| FA-10 | Groups and real-time chat             | Should   | In progress (screens built with sample data, no real-time yet) |
 
 **Out of scope for this release:** push notifications (FA-12), invite-a-friend (FA-13), crowdfunding integration (FA-14), platforms to spread smiles (FA-15), direct one-to-one messages, social login and in-app payments.
 
@@ -103,6 +103,10 @@ Keys are passed at build time and never committed.
 ### Mock backend (temporary)
 
 While the screens are being built, `DevFlags.mockBackend` in `lib/core/config/dev_flags.dart` is `true`. Any six-character invite code is accepted, and sign-up, sign-in, forgot password and reset password succeed without Supabase. Set it to `false` once the Supabase functions and tables exist.
+
+### Light and dark theme
+
+The app follows the phone's appearance by default. Settings > Themes lets you choose System, Light or Dark. The choice is not remembered after the app closes.
 
 ### Onboarding photos
 

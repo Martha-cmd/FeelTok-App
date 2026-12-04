@@ -20,7 +20,7 @@ void main() {
     );
 
     await tester.tap(find.bySemanticsLabel('Calendar'));
-    expect(tapped, 2);
+    expect(tapped, 1);
 
     await tester.tap(find.bySemanticsLabel('Add'));
     expect(addTaps, 1);

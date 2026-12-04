@@ -6,9 +6,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../network/mock_session.dart';
 import '../network/supabase_service.dart';
 
-/// Tells the router whether someone is signed in, and whether they arrived
-/// from a password-reset email and still need to choose a new password.
-class AuthStateNotifier extends ChangeNotifier {
+/// What the router needs to know about the signed-in state.
+abstract interface class RouterAuth implements Listenable {
+  bool get isSignedIn;
+
+  /// True when the person arrived from a password-reset email and still needs
+  /// to choose a new password.
+  bool get isRecovering;
+}
+
+/// Tells the router whether someone is signed in, using Supabase.
+class AuthStateNotifier extends ChangeNotifier implements RouterAuth {
   AuthStateNotifier() {
     _isSignedIn = SupabaseService.client.auth.currentSession != null;
     _subscription = SupabaseService.client.auth.onAuthStateChange.listen(
@@ -21,7 +29,9 @@ class AuthStateNotifier extends ChangeNotifier {
   late bool _isSignedIn;
   bool _isRecovering = false;
 
+  @override
   bool get isSignedIn => _isSignedIn || MockSession.isSignedIn.value;
+  @override
   bool get isRecovering => _isRecovering;
 
   void _onChange(AuthState state) {

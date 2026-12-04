@@ -18,7 +18,7 @@ class FormHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           subtitle,
-          style: AppTextStyles.subhead,
+          style: AppTextStyles.subhead.secondary(context),
           textAlign: TextAlign.center,
         ),
       ],

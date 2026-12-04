@@ -10,7 +10,7 @@ class TermsNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       "By creating an account, you agree to FeelTok's Terms of Service and Privacy Policy",
-      style: AppTextStyles.caption,
+      style: AppTextStyles.caption.secondary(context),
     );
   }
 }

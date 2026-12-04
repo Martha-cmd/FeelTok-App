@@ -36,13 +36,17 @@ class TextLink extends StatelessWidget {
               if (prefix != null)
                 TextSpan(
                   text: '$prefix ',
-                  style: AppTextStyles.subhead.copyWith(
-                    color: color?.withValues(alpha: 0.8),
-                  ),
+                  style: color == null
+                      ? AppTextStyles.subhead.secondary(context)
+                      : AppTextStyles.subhead.copyWith(
+                          color: color!.withValues(alpha: 0.8),
+                        ),
                 ),
               TextSpan(
                 text: label,
-                style: AppTextStyles.label.copyWith(color: color),
+                style: AppTextStyles.label.copyWith(
+                  color: color ?? CupertinoTheme.of(context).primaryColor,
+                ),
               ),
             ],
           ),

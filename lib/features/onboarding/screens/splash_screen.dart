@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/styles/app_colors.dart';
+import '../../../core/styles/app_palette.dart';
 import '../../../widgets/feeltok_logo.dart';
 import '../data/onboarding_pages.dart';
 
@@ -53,17 +54,17 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const CupertinoPageScaffold(
+    return CupertinoPageScaffold(
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.green, AppColors.greenTint],
-            stops: [0.3, 0.7],
+            colors: [AppColors.green, context.palette.tint],
+            stops: const [0.3, 0.7],
           ),
         ),
-        child: Center(child: FeelTokLogo()),
+        child: const Center(child: FeelTokLogo()),
       ),
     );
   }

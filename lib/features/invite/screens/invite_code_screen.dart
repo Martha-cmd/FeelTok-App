@@ -7,7 +7,7 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/form_header.dart';
-import '../../../widgets/form_screen.dart';
+import '../../../widgets/page_scaffold.dart';
 import '../../../widgets/text_link.dart';
 import '../data/invite_repository.dart';
 import '../domain/invite_code.dart';
@@ -92,7 +92,7 @@ class _InviteCodeScreenState extends State<InviteCodeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FormScreen(
+    return PageScaffold(
       children: [
         const FormHeader(
           title: 'Enter invitation code',

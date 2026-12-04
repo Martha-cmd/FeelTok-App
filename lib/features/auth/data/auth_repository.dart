@@ -4,13 +4,17 @@ import '../../../core/error/app_exception.dart';
 import '../../../core/network/mock_session.dart';
 import '../../../core/network/supabase_service.dart';
 import '../../invite/domain/invite_code.dart';
+import '../../profile/data/profile_store.dart';
 
 /// Everything the app asks of Supabase Auth.
 class AuthRepository {
   GoTrueClient get _auth => SupabaseService.client.auth;
 
   Future<void> signIn({required String email, required String password}) async {
-    if (DevFlags.mockBackend) return _mockSignIn();
+    if (DevFlags.mockBackend) {
+      ProfileStore.instance.update(email: email);
+      return _mockSignIn();
+    }
 
     try {
       await _auth.signInWithPassword(email: email.trim(), password: password);
@@ -29,7 +33,14 @@ class AuthRepository {
     required String password,
     required String story,
   }) async {
-    if (DevFlags.mockBackend) return _mockSignIn();
+    if (DevFlags.mockBackend) {
+      ProfileStore.instance.update(
+        displayName: username,
+        email: email,
+        story: story,
+      );
+      return _mockSignIn();
+    }
 
     try {
       await SupabaseService.client.functions.invoke(
@@ -63,6 +74,32 @@ class AuthRepository {
 
     try {
       await _auth.updateUser(UserAttributes(password: newPassword));
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
+
+  Future<void> signOut() async {
+    if (DevFlags.mockBackend) {
+      MockSession.isSignedIn.value = false;
+      return;
+    }
+
+    try {
+      await _auth.signOut();
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
+
+  /// Removes the account. Real deletion needs a server function, because the
+  /// app is not allowed to delete users itself.
+  Future<void> deleteAccount() async {
+    if (DevFlags.mockBackend) return signOut();
+
+    try {
+      await SupabaseService.client.functions.invoke('delete-account');
+      await _auth.signOut();
     } catch (error) {
       throw AppException.from(error);
     }

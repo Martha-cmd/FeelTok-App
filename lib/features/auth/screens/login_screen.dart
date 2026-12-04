@@ -8,7 +8,7 @@ import '../../../widgets/app_alert.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../../widgets/form_header.dart';
-import '../../../widgets/form_screen.dart';
+import '../../../widgets/page_scaffold.dart';
 import '../../../widgets/text_link.dart';
 import '../data/auth_repository.dart';
 import '../domain/validators.dart';
@@ -58,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FormScreen(
+    return PageScaffold(
       children: [
         const FormHeader(
           title: 'Sign in',
