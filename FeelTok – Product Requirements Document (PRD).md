@@ -201,16 +201,19 @@ As an invited person, I want to enter my invite code so that I can prove I was i
 - **Invalid, expired or used code:** Given I enter such a code, when I tap Verify, then I see an error and cannot register.
 - **No code:** Given I have no code, when I open the app, then I see that FeelTok is invite-only and cannot bypass it.
 - **Build notes:** verify on the server with a database function, never only in the app. A code is single use and has an expiry. Mark it used only when registration succeeds, so a failed registration does not burn the code.
+- **Already have an account:** Given I am a returning user, when I tap "Already have an account? Log in" on the code screen, then I go to the sign-in screen and do not need a code.
+- **Last onboarding page:** it has an "Enter invite code" button and, under it, "Already have an account? Log in", which goes to sign-in. There is no separate Log in button.
+- **Code format:** six letters or digits, shown as `XXX-XXX` in six boxes. The app removes the dash and upper-cases the code before checking it.
 - **Screens:** splash, three onboarding screens, enter invite code.
 
 ### FA-3 US2 Story-based registration
 
 As a new user, I want to register by writing a short story about myself so that people I connect with know who I am.
 
-- **Successful registration:** Given I have a verified code, when I submit a valid name, email, password and story, then my account is created and I am signed in.
+- **Successful registration:** Given I have a verified code, when I submit a valid username, email, password, matching confirmation and story, then my account is created and I am signed in.
 - **Invalid details:** Given I use an existing email or a weak password, when I submit, then I see a clear error and nothing is saved.
 - **Login and logout:** Given I am registered, when I log out and log in again, then I return to my home screen.
-- **Build notes:** Supabase Auth for email and password, and a `profiles` row holding the story. Also build forgot password and reset password so login is complete.
+- **Build notes:** Supabase Auth for email and password, and a `profiles` row holding the story. The username is saved as `profiles.display_name`. Sign-in uses email and password only (decision D10). Password rule: at least 8 characters with letters and numbers. Story: 10 to 500 characters, with a counter. Registration is reachable only with a code the server accepted, and the router sends anyone else back to the code screen. Also build forgot password and reset password so login is complete; the forgot-password message is the same whether or not the email has an account.
 - **Screens:** story-based registration, login, forgot password, reset password.
 
 ### FA-4 US3 Create Hi Six post
@@ -320,13 +323,14 @@ These are targets for the demo build. They are proposals to agree as a team, not
 
 ## 10. Design system and screens
 
-The designs live in Figma (file key `U3cveNB5WbCOArGOtNp7IT`). The major screens are designed and prototyped. The minor and sub-screens exist as reference images in the missing-screens pack and are being recreated in Figma. Build from the tokens below and keep them in one `theme/` folder so all three developers produce the same look.
+The designs live in Figma (file key `U3cveNB5WbCOArGOtNp7IT`). The major screens are designed and prototyped. The minor and sub-screens exist as reference images in the missing-screens pack and are being recreated in Figma. Build from the tokens below and keep them in one folder, `lib/core/styles/`, so all three developers produce the same look. Where Figma and Apple's Human Interface Guidelines disagree, the guidelines win (D13). The app follows them: it is built with Cupertino widgets (`CupertinoApp`, `CupertinoTextField`, `CupertinoButton`, `CupertinoAlertDialog`) and Cupertino icons. Any component used more than once is a shared widget.
 
 **Design tokens (from the Figma file)**
 
 | Token | Value |
 | --- | --- |
-| Font | Geist, Regular 400 and Medium 500 |
+| Font | Geist (variable). Weights: Regular 400 for body, Medium 500 for labels and tab labels, Semibold 600 for buttons and screen headings, Bold 700 for onboarding titles |
+| Type scale (Apple HIG) | Onboarding titles 24 bold, screen headings 24 semibold, Body 17 (field text, onboarding subtitles), Headline 17 semibold (buttons), Subhead 15 (subtitles, labels, links), Footnote 13 (helper text, errors), Tab label 11 |
 | Green (primary, active indicator, "+" button) | `#A2FD7B` |
 | Yellow (accent) | `#FFD000` |
 | Grey (surfaces, inputs background) | `#F0F0F0` |
@@ -384,7 +388,7 @@ FeelTok is one Flutter codebase that builds the mobile app and the web builds, t
 | --- | --- | --- |
 | Language and framework | Dart and Flutter (stable channel) | Check `flutter doctor` is clean |
 | Backend | Supabase: Auth, Postgres, Realtime, Storage, Edge Functions | One shared project for all three students |
-| State management | Riverpod (recommended) | Confirm with the team; keep one approach everywhere |
+| State management | None yet; plain `ChangeNotifier` for auth state | Riverpod is still to be confirmed (D5, D11); keep one approach everywhere |
 | Navigation | `go_router` | Route guards for signed-out, no-invite and admin cases |
 | Admin panel | Flutter Web, second entry point `lib/main_admin.dart`, same repo | Alternative: a small React app. Decision D4 |
 | Hosting | Netlify for the web builds; APK attached to a GitHub Release | Lecturer opens a link with no sign-up |
@@ -396,14 +400,15 @@ FeelTok is one Flutter codebase that builds the mobile app and the web builds, t
 
 **Configuration and secrets**
 
-- Pass the Supabase URL and anon key with `--dart-define` or a git-ignored `.env`. Provide `.env.example` with empty values.
+- Pass the Supabase URL and anon key as build-time variables: copy `.env.example` to the git-ignored `.env` and run with `--dart-define-from-file=.env` (or pass `--dart-define` directly). `.env.example` has empty values. The app shows a setup message if the keys are missing.
 - Never commit keys. The `service_role` key is used only in Supabase Edge Functions, never in Flutter code.
 
 **Layering inside each feature**
 
 - `data/`: Supabase calls and models.
 - `domain/` (optional for this size): plain Dart rules, such as streak and count logic, so they can be unit tested.
-- `presentation/`: screens and widgets that read state and show it.
+- `screens/`: the screens of the feature, which read state and show it.
+- `widget/`: widgets used only by that feature (for example `auth/widget/terms_notice.dart`). A widget used by more than one feature goes in `lib/widgets/`.
 
 ## 12. Data model and security
 
@@ -465,10 +470,15 @@ feeltok/
   lib/
     main.dart            (mobile and web user app)
     main_admin.dart      (Super Admin web entry point)
-    theme/               (colours, Geist text styles, spacing, ThemeData)
-    core/                (Supabase client, router, error handling, constants)
-    widgets/             (shared buttons, inputs, cards, bottom bar)
-    features/
+    app.dart             (root widget: theme and router)
+    core/
+      config/            (build-time environment values)
+      error/             (turns errors into plain-language messages)
+      network/           (Supabase client)
+      routes/            (route paths, router guards, home shell with the tab bar)
+      styles/            (colours, Geist text styles, spacing, ThemeData)
+    widgets/             (shared buttons, inputs, headers, alerts, bottom bar)
+    features/            (each feature: data/ domain/ screens/ widget/)
       onboarding/  invite/  auth/  profile/
       feed/  posts/  calendar/  insights/
       groups/  admin/
@@ -493,7 +503,8 @@ feeltok/
 
 **Code conventions**
 
-- Use theme tokens, never hard-coded colours or font sizes.
+- Use the tokens in `core/styles/`, never hard-coded colours or font sizes.
+- Put a widget in its feature's `widget/` folder if only that feature uses it, and in `lib/widgets/` if it is shared. Make a widget for any component used more than once. One widget per file.
 - Every screen handles loading, empty and error states.
 - Keep widgets small. Put Supabase calls in the `data/` layer, not in widgets.
 - Run `flutter analyze` and `flutter test` before every commit.
@@ -616,6 +627,11 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D7 | Which Zephyr edition does the lecturer expect, and is she added to Jira? | Ask the lecturer |
 | D8 | Is a Theme (light and dark) setting required? | Light only for the demo; the screen is Could |
 | D9 | Who builds the log-emotion screen? | Person C, under FA-6 |
+| D10 | Registration fields and sign-in identifier | Settled 4 Dec: Figma fields (username, email, password, confirm password) plus a story field; sign in with email only |
+| D11 | State management | Settled 4 Dec for now: no state-management package; plain `ChangeNotifier` for auth state. Revisit Riverpod (D5) when the team confirms |
+| D14 | Mock backend while building UIs | Temporary, settled 4 Dec: with `DevFlags.mockBackend` on, any six-character code is accepted and sign-up, sign-in and the password screens succeed without Supabase. This is a deliberate exception to the server-side invite check (section 12) and must be switched off, and the Supabase pieces built, before FA-1 and FA-3 can be marked Done |
+| D12 | Folder layout | Settled 4 Dec: the layout in section 13 (`core/styles`, `core/routes`, `screens/` and `widget/` per feature) replaces the earlier proposal |
+| D13 | Apple HIG over Figma | Settled 4 Dec: Apple's iOS type scale and 44-point touch targets apply even where Figma differs. This adds Semibold and Bold weights to Geist and text labels to the tab bar |
 
 ## 17. Build order and instructions for Claude Code
 

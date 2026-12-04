@@ -27,12 +27,12 @@ A Super Admin monitors users and their activity.
 
 ## Feature status
 
-Nothing is complete yet. The repository currently holds the Flutter project scaffold and the PRD. This table is updated as stories are finished, and a story is only marked Done when it meets the Definition of Done in the PRD (section 14).
+No story is complete yet. The app foundation (theme, router, Supabase client, bottom bar) and the splash, onboarding, invite code, registration, sign-in, forgot password and reset password screens are built. They still need the Supabase side (`verify_invite_code`, the `register` Edge Function and the `profiles` table) before FA-1 and FA-3 can be tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
 
 | Key   | Story                                 | Priority | Status      |
 | ----- | ------------------------------------- | -------- | ----------- |
-| FA-1  | Invite-only code verification         | Must     | Not started |
-| FA-3  | Story-based registration and login    | Must     | Not started |
+| FA-1  | Invite-only code verification         | Must     | In progress (screens built, server function pending) |
+| FA-3  | Story-based registration and login    | Must     | In progress (screens built, Edge Function pending) |
 | FA-4  | Create Hi Six post                    | Must     | Not started |
 | FA-5  | Feed and emotion filters              | Must     | Not started |
 | FA-11 | Super Admin panel                     | Must     | Not started |
@@ -46,16 +46,16 @@ Nothing is complete yet. The repository currently holds the Flutter project scaf
 
 | Concern            | Choice                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------- |
-| App                | Flutter (Dart), one codebase for Android and web                                    |
+| App                | Flutter (Dart) with Cupertino widgets (Apple design guidelines), one codebase for Android and web |
 | Backend            | Supabase: Auth, Postgres with Row Level Security, Realtime, Storage, Edge Functions |
-| State management   | Riverpod (to be confirmed by the team)                                              |
+| State management   | None yet, plain `ChangeNotifier` for auth state (Riverpod to be confirmed)          |
 | Navigation         | `go_router`                                                                         |
 | Admin panel        | Flutter Web, second entry point `lib/main_admin.dart`                               |
 | Hosting            | Netlify for web builds, APK attached to a GitHub Release                            |
 | Testing            | `flutter_test`, widget tests, `integration_test`, Zephyr for acceptance tests       |
 | Project management | Jira (Scrum), Zephyr, Reetro, Figma                                                 |
 
-Only the Flutter scaffold is in place today. The other packages and the Supabase project are added as each story needs them.
+`supabase_flutter` and `go_router` are in place. Other packages are added as each story needs them.
 
 ## Getting started
 
@@ -65,28 +65,48 @@ Only the Flutter scaffold is in place today. The other packages and the Supabase
 - Chrome for the web build, and an Android emulator or device for mobile
 - Run `flutter doctor` and fix anything it reports
 
-### Run the app
+### Install dependencies
 
 ```bash
 git clone <repo-url>
 cd feeltok
 flutter pub get
-flutter run -d chrome
 ```
 
-### Supabase configuration (planned)
+### Configure Supabase and run
 
-Once the Supabase client is added, keys are passed at build time and never committed:
+Keys are passed at build time and never committed.
 
-```bash
-flutter run -d chrome \
-  --dart-define=SUPABASE_URL=<your-project-url> \
-  --dart-define=SUPABASE_ANON_KEY=<your-anon-key>
-```
+1. Copy the example file and fill in your own Supabase project values:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```text
+   SUPABASE_URL=https://<your-project>.supabase.co
+   SUPABASE_ANON_KEY=<your-anon-key>
+   ```
+
+2. Run with the file:
+
+   ```bash
+   flutter run -d chrome --dart-define-from-file=.env
+   ```
+
+   For an Android emulator or device, replace `-d chrome` with the device id from `flutter devices`.
 
 - Use only the **anon** key in the app. The `service_role` key must never appear in Flutter code or in GitHub.
-- A `.env.example` with empty values will be provided.
+- `.env` is git-ignored. If the keys are missing, the app shows a setup message instead of crashing.
 - Database changes will live in `supabase/migrations/` so any teammate can rebuild the database and load the demo data.
+
+### Mock backend (temporary)
+
+While the screens are being built, `DevFlags.mockBackend` in `lib/core/config/dev_flags.dart` is `true`. Any six-character invite code is accepted, and sign-up, sign-in, forgot password and reset password succeed without Supabase. Set it to `false` once the Supabase functions and tables exist.
+
+### Onboarding photos
+
+The three onboarding photos are in `assets/images/` as `onboarding-image1.jpg`, `onboarding-image2.jpg` and `onboarding-image3.jpg`, sized for phone screens (about 2532 pixels tall). If you replace them, resize large originals first so the app stays small.
 
 ### Checks before every commit
 
@@ -95,27 +115,35 @@ flutter analyze
 flutter test
 ```
 
-## Planned project structure
+## Project structure
 
 ```text
 feeltok/
+  assets/                fonts (Geist, Dancing Script) and images
   lib/
     main.dart            mobile and web user app
-    main_admin.dart      Super Admin web entry point
-    theme/               colours, text styles, spacing, ThemeData
-    core/                Supabase client, router, error handling
-    widgets/             shared buttons, inputs, cards, bottom bar
-    features/            onboarding, invite, auth, profile, feed, posts,
-                         calendar, insights, groups, admin
+    app.dart             root widget: theme and router
+    core/
+      config/            build-time environment values
+      error/             plain-language error messages
+      network/           Supabase client
+      routes/            route paths, guards, home shell with the tab bar
+      styles/            colours, text styles, spacing, ThemeData
+    widgets/             shared widgets used by more than one feature
+    features/            each feature has data/, domain/, screens/, widget/
+                         onboarding, invite, auth, profile, feed,
+                         calendar, insights, groups
   test/                  unit and widget tests, mirrors lib/
   integration_test/
-  supabase/              migrations, seed.sql, functions
-  docs/                  design, evidence per sprint
+  supabase/              (planned) migrations, seed.sql, functions
+  docs/                  (planned) design, evidence per sprint
 ```
+
+A widget used by one feature lives in that feature's `widget/` folder, for example `features/auth/widget/`. A widget used by more than one feature lives in `lib/widgets/`. `main_admin.dart` (the Super Admin entry point) will be added with FA-11.
 
 ## Design
 
-Designs are in Figma. Design tokens (green `#A2FD7B`, yellow `#FFD000`, grey `#F0F0F0`, red `#FB1717`, Geist font) are kept in one `theme/` folder so all three developers produce the same look. See PRD section 10 for the full list.
+Designs are in Figma. The app follows Apple's Human Interface Guidelines and uses Cupertino widgets. Where Figma and the guidelines disagree, the guidelines win (iOS type scale, 44-point touch targets). Design tokens (green `#A2FD7B`, yellow `#FFD000`, grey `#F0F0F0`, red `#FB1717`, Geist font) are kept in `lib/core/styles/` so all three developers produce the same look. See PRD section 10 for the full list.
 
 ## Team workflow
 

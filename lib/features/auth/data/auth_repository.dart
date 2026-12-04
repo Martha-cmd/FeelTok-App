@@ -1,0 +1,75 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/config/dev_flags.dart';
+import '../../../core/error/app_exception.dart';
+import '../../../core/network/mock_session.dart';
+import '../../../core/network/supabase_service.dart';
+import '../../invite/domain/invite_code.dart';
+
+/// Everything the app asks of Supabase Auth.
+class AuthRepository {
+  GoTrueClient get _auth => SupabaseService.client.auth;
+
+  Future<void> signIn({required String email, required String password}) async {
+    if (DevFlags.mockBackend) return _mockSignIn();
+
+    try {
+      await _auth.signInWithPassword(email: email.trim(), password: password);
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
+
+  /// Creates the account through the `register` Edge Function, which checks
+  /// the invite code again and marks it used only if everything succeeds.
+  /// Then signs the new user in.
+  Future<void> register({
+    required String inviteCode,
+    required String username,
+    required String email,
+    required String password,
+    required String story,
+  }) async {
+    if (DevFlags.mockBackend) return _mockSignIn();
+
+    try {
+      await SupabaseService.client.functions.invoke(
+        'register',
+        body: {
+          'code': InviteCode.clean(inviteCode),
+          'display_name': username.trim(),
+          'email': email.trim(),
+          'password': password,
+          'story': story.trim(),
+        },
+      );
+      await _auth.signInWithPassword(email: email.trim(), password: password);
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
+
+  Future<void> sendPasswordReset(String email) async {
+    if (DevFlags.mockBackend) return DevFlags.simulateNetwork();
+
+    try {
+      await _auth.resetPasswordForEmail(email.trim());
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
+
+  Future<void> updatePassword(String newPassword) async {
+    if (DevFlags.mockBackend) return _mockSignIn();
+
+    try {
+      await _auth.updateUser(UserAttributes(password: newPassword));
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
+
+  Future<void> _mockSignIn() async {
+    await DevFlags.simulateNetwork();
+    MockSession.isSignedIn.value = true;
+  }
+}
