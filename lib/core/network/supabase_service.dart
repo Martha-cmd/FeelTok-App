@@ -5,9 +5,10 @@ import '../config/env.dart';
 /// Starts Supabase once and gives the rest of the app one shared client.
 abstract final class SupabaseService {
   static Future<void> initialize() {
+    // Placeholders let the mock backend run in builds that have no keys.
     return Supabase.initialize(
-      url: Env.supabaseUrl,
-      publishableKey: Env.supabaseAnonKey,
+      url: Env.isConfigured ? Env.supabaseUrl : 'https://example.supabase.co',
+      publishableKey: Env.isConfigured ? Env.supabaseAnonKey : 'mock-key',
     );
   }
 
