@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final store = PostStore.instance;
 
-  test('a new post appears first and is mine', () {
-    store.add(theme: HiSixTheme.love, body: '  Hello  ');
+  test('a new post appears first and is mine', () async {
+    await store.add(theme: HiSixTheme.love, body: '  Hello  ');
     final newest = store.filtered(null).first;
 
     expect(newest.body, 'Hello');
@@ -24,22 +24,22 @@ void main() {
     );
   });
 
-  test('deleting removes the post', () {
-    store.add(theme: HiSixTheme.apology, body: 'Sorry');
+  test('deleting removes the post', () async {
+    await store.add(theme: HiSixTheme.apology, body: 'Sorry');
     final post = store.mine.firstWhere((p) => p.body == 'Sorry');
-    store.delete(post.id);
+    await store.delete(post.id);
 
     expect(store.all.any((p) => p.id == post.id), isFalse);
   });
 
-  test('liking toggles the count', () {
+  test('liking toggles the count', () async {
     final post = store.all.first;
     final before = post.likeCount;
-    store.toggleLike(post.id);
+    await store.toggleLike(post.id);
     final liked = store.all.firstWhere((p) => p.id == post.id);
 
     expect(liked.likedByMe, isTrue);
     expect(liked.likeCount, before + 1);
-    store.toggleLike(post.id);
+    await store.toggleLike(post.id);
   });
 }

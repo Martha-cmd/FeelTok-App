@@ -148,11 +148,11 @@ Five terms appear everywhere in the product. Use them exactly in code, screens a
 | Emotions Block | The card under the calendar that lists the emotions logged on the selected day |
 | Curated story | An article added by the Super Admin and shown in the feed, matched to a Hi Six theme |
 
-Open decision D1 (section 16): whether posting a Hi Six post also creates an emotion log. The recommended default is yes, with one action creating both and a "share to feed" switch.
+Decision D1 (section 16), settled 9 Dec: posting a Hi Six post also logs that emotion for the day, in one step. The Log emotion screen has a "Share to feed" switch (today only) that posts the note as well.
 
 **Journey 1: first visit**
 
-1. The app opens on the splash screen, then three onboarding screens.
+1. The app opens on the splash screen. A first-time visitor then sees three onboarding screens (D20). After that, a signed-out visitor opens on the sign-in screen.
 2. The person enters an invite code. A valid, unused code opens registration. An invalid, expired or used code shows an error. No code means no access.
 3. The person registers with name, email, password and a short story about themselves.
 4. The person lands on the home feed.
@@ -160,7 +160,7 @@ Open decision D1 (section 16): whether posting a Hi Six post also creates an emo
 **Journey 2: daily use**
 
 1. From the home feed the person taps the green "+" button to post under a Hi Six theme or to log an emotion.
-2. They scroll the feed of posts and curated stories and filter it by emotion.
+2. They scroll the feed of members' posts and filter it by emotion. FeelTok's curated tips are in Notifications (D22).
 3. They open the Calendar to see logged days and tap a day to see its Emotions Block.
 4. They open the Emotions Index to see counts per emotion, a streak and the chosen period (week or month).
 
@@ -203,6 +203,7 @@ As an invited person, I want to enter my invite code so that I can prove I was i
 - **Build notes:** verify on the server with a database function, never only in the app. A code is single use and has an expiry. Mark it used only when registration succeeds, so a failed registration does not burn the code.
 - **Already have an account:** Given I am a returning user, when I tap "Already have an account? Log in" on the code screen, then I go to the sign-in screen and do not need a code.
 - **Last onboarding page:** it has an "Enter invite code" button and, under it, "Already have an account? Log in", which goes to sign-in. There is no separate Log in button.
+- **Sign-in screen:** under the Sign in button it has "Don't have an account? Enter invite code", for people who land there without an account (D20).
 - **Code format:** six letters or digits, shown as `XXX-XXX` in six boxes. The app removes the dash and upper-cases the code before checking it.
 - **Screens:** splash, three onboarding screens, enter invite code.
 
@@ -228,9 +229,9 @@ As a user, I want to post under one of the six Hi Six themes so that I can expre
 
 ### FA-5 US4 Feed and emotion filters
 
-As a user, I want a feed of posts and curated stories that I can filter by emotion so that I see what matters to me.
+As a user, I want a feed of posts that I can filter by emotion so that I see what matters to me.
 
-- **View the feed:** Given I open the feed, when it loads, then I see posts and curated stories, newest first.
+- **View the feed:** Given I open the feed, when it loads, then I see members' posts, newest first. Curated stories are not in the feed (D22).
 - **Filter:** Given I choose an emotion filter, when it applies, then only that emotion's items are shown.
 - **Empty feed:** Given there are no posts or none match, when I open the feed, then I see a friendly empty state.
 - **Build notes:** page the list (20 items at a time). Reactions on posts appear in the Figma feed but are not in the acceptance criteria, so build a simple reaction as a stretch only after the three scenarios pass (decision D3).
@@ -419,6 +420,7 @@ Use Supabase Postgres. Keep every change as a SQL migration file in `supabase/mi
 | `profiles` | `id` (same as the auth user), `display_name`, `story`, `role` (`user` or `super_admin`), `status`, `created_at` | FA-3, FA-11 |
 | `invite_codes` | `code`, `created_by`, `used_by`, `status` (`unused`, `used`), `expires_at`, `used_at` | FA-1, FA-11 |
 | `posts` | `id`, `author_id`, `theme` (one of the six), `body` (1 to 280 characters), `created_at` | FA-4, FA-5 |
+| `post_likes` | `post_id`, `user_id`, `created_at` (primary key on both ids; D23) | FA-5 |
 | `curated_stories` | `id`, `title`, `body`, `theme`, `published_at`, `created_by` | FA-5, FA-11 |
 | `emotion_logs` | `id`, `user_id`, `log_date`, `theme`, `note`, `post_id` (optional), `created_at` | FA-6, FA-9 |
 | `groups` | `id`, `name`, `created_by`, `created_at` | FA-10 |
@@ -618,9 +620,9 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 
 | ID | Question | Recommended default |
 | --- | --- | --- |
-| D1 | Does a Hi Six post also create an emotion log? | Yes, one action creates both, with a "share to feed" switch |
+| D1 | Does a Hi Six post also create an emotion log? | Settled 9 Dec: yes. The `create_post` function saves the post and its emotion log together, linked by `emotion_logs.post_id`, using the phone's date. On the Log emotion screen, the "Share to feed" switch (shown for today only, off by default) posts the note too, so the note is then required. Deleting a post keeps its log (settled 9 Dec after a first try at deleting both: the log is the person's own record, see D25) |
 | D2 | Are direct messages needed? | No; a group of two people covers it. Confirm with the lecturer |
-| D3 | Are reactions on posts in scope? | Stretch for FA-5 after the three scenarios pass |
+| D3 | Are reactions on posts in scope? | Settled 9 Dec (D23): yes, a like, saved in the database |
 | D4 | Admin panel as Flutter Web or React? | Flutter Web, same repo |
 | D5 | Final Flutter confirmation from all three students | Flutter, with the team's agreement recorded |
 | D6 | Final submission date | 10 Dec until told otherwise |
@@ -637,6 +639,12 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D13 | Apple HIG over Figma | Settled 4 Dec: Apple's iOS type scale and 44-point touch targets apply even where Figma differs. This adds Semibold and Bold weights to Geist and text labels to the tab bar |
 | D18 | How the data model is used | 8 Dec: the feed reads a `feed_items` view (posts and curated stories) in pages of 20. Groups are created and edited through the `create_group` and `update_group` functions. Likes stay on the phone and unread group counts are not tracked, because neither is in the data model. If a group creator deletes their account, the group stays but nobody can edit or delete it from the app |
 | D19 | Member invite codes (FA-13 brought forward) | Settled 9 Dec: each member has one invite code at a time, created by the `my_invite_code()` function the first time they open Invite Friends. It works once and expires after 7 days. When it is used or has expired, opening the screen creates a new one. The code is linked to its creator in `invite_codes.created_by`. Members cannot read the `invite_codes` table. Push notifications and the other future items are unchanged |
+| D20 | Onboarding shows once | Settled 9 Dec: the three onboarding screens show only the first time the app is opened on a device. The device remembers this with the `shared_preferences` package (added with approval). After that, and after logging out or deleting an account, a signed-out visitor opens on the sign-in screen, which links to "Enter invite code". Reaching the last onboarding page or signing in counts as seen |
+| D21 | Hosting, Codespaces and the demo label | Settled 9 Dec: the web app is hosted on Netlify, built from the GitHub repo on every push, with the Supabase URL and anon key set as Netlify environment variables. Teammates can work in a GitHub Codespace (`.devcontainer`) with the same values as Codespaces secrets, so `.env` is never shared or committed. While the app runs on made-up data it shows a red "DEMO DATA" ribbon, so it cannot be mistaken for the real backend |
+| D22 | Curated stories moved out of the feed | Settled 9 Dec: the feed shows members' posts only. FeelTok's three curated tips (Three slow breaths, Say the name, An apology without a but) are fixed entries in the Notifications screen, which shows nothing else until push notifications (FA-12) exist. A feed with no posts shows an empty state that asks the user to post. The `curated_stories` table and the `feed_items` view are unchanged; the app skips rows without an author. Stories a Super Admin adds in FA-11 would therefore not appear anywhere until that is decided |
+| D23 | Likes saved in the database | Settled 9 Dec: replaces the screen-only like in D3, D17 and D18. A member can like a post once and take the like back; the `post_likes` table holds one row per person per post, and the feed shows the count and whether the signed-in person liked it. Everyone signed in can see the counts, not who liked. A member's own My Posts list shows the count. Deleting a post or an account removes its likes |
+| D24 | Colours for the six themes | Settled 9 Dec: a logged day on the calendar is filled with its emotion's colour (the most recent emotion when a day has several). Love is pink, Gratitude yellow, Apology light blue, Appreciation orange, Mindfulness lavender and Thank you green. Figma only defines yellow, so the other colours are new and all take black text |
+| D25 | Deleting emotion logs, and the colour guide | Settled 9 Dec: a person can delete an emotion log for 5 hours after logging it, to undo a mistake. After that it stays, so the calendar and Emotions Index stay an honest record. The database enforces the window (a delete rule on `created_at`), and the app cannot set the logging time or edit a log. A log is deleted from the day's entries, with a confirmation, and shows the time left. Deleting a post never deletes its log. An info icon on the Emotions Index and on the day's entries opens a sheet that explains the six emotions and their colours (D24); the Emotions Index bars use the same colours |
 
 ## 17. Build order and instructions for Claude Code
 

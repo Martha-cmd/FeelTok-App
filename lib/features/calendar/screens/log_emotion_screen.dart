@@ -10,9 +10,12 @@ import '../../../widgets/app_text_field.dart';
 import '../../../widgets/hi_six_picker.dart';
 import '../../../widgets/page_scaffold.dart';
 import '../../../widgets/run_with_alert.dart';
+import '../../posts/data/post_store.dart';
 import '../data/emotion_log_store.dart';
+import '../widget/share_to_feed_switch.dart';
 
-/// Logs how the person feels on a day. The note is optional.
+/// Logs how the person feels on a day. The note is optional, unless it is also
+/// shared to the feed (today only), which posts it and logs the emotion.
 class LogEmotionScreen extends StatefulWidget {
   const LogEmotionScreen({super.key, this.day});
 
@@ -30,9 +33,22 @@ class _LogEmotionScreenState extends State<LogEmotionScreen> {
 
   HiSixTheme? _theme;
   bool _themeMissing = false;
+  bool _noteMissing = false;
   bool _isSaving = false;
+  bool _shareToFeed = false;
 
   DateTime get _day => widget.day ?? DateTime.now();
+
+  /// Posting always happens now, so only today's log can be shared.
+  bool get _canShare => DateLabels.sameDay(_day, DateTime.now());
+
+  @override
+  void initState() {
+    super.initState();
+    _note.addListener(() {
+      if (_noteMissing) setState(() => _noteMissing = false);
+    });
+  }
 
   @override
   void dispose() {
@@ -45,14 +61,20 @@ class _LogEmotionScreenState extends State<LogEmotionScreen> {
       setState(() => _themeMissing = true);
       return;
     }
+    if (_shareToFeed && _note.text.trim().isEmpty) {
+      setState(() => _noteMissing = true);
+      return;
+    }
     setState(() => _isSaving = true);
     final saved = await runWithAlert(
       context,
-      () => EmotionLogStore.instance.add(
-        theme: _theme!,
-        date: _day,
-        note: _note.text,
-      ),
+      () => _shareToFeed
+          ? PostStore.instance.add(theme: _theme!, body: _note.text, day: _day)
+          : EmotionLogStore.instance.add(
+              theme: _theme!,
+              date: _day,
+              note: _note.text,
+            ),
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -93,6 +115,20 @@ class _LogEmotionScreenState extends State<LogEmotionScreen> {
           keyboardType: TextInputType.multiline,
           textInputAction: TextInputAction.newline,
         ),
+        if (_noteMissing) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text('Write a note to share it.', style: AppTextStyles.error),
+        ],
+        if (_canShare) ...[
+          const SizedBox(height: AppSpacing.lg),
+          ShareToFeedSwitch(
+            value: _shareToFeed,
+            onChanged: (value) => setState(() {
+              _shareToFeed = value;
+              _noteMissing = false;
+            }),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         AppButton(label: 'Save', isLoading: _isSaving, onPressed: _save),
       ],

@@ -1,3 +1,5 @@
+import '../storage/onboarding_flag.dart';
+
 /// Route paths, so no screen hard-codes a string.
 abstract final class AppRoutes {
   static const String splash = '/';
@@ -35,6 +37,9 @@ abstract final class AppRoutes {
   static String groupChatPath(String id) => '/group/$id';
   static String groupInfoPath(String id) => '/group/$id/info';
   static String editGroupPath(String id) => '/group/$id/edit';
+
+  /// Where a signed-out visitor lands: onboarding the first time, then sign in.
+  static String get signedOutHome => OnboardingFlag.isSeen ? login : onboarding;
 
   /// Pages a signed-out visitor may open.
   static const Set<String> public = {

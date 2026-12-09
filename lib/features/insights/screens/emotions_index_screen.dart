@@ -7,6 +7,8 @@ import '../../../core/styles/app_text_styles.dart';
 import '../../../core/utils/date_labels.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/loading_view.dart';
+import '../../../widgets/app_icon_button.dart';
+import '../../../widgets/emotion_colors_sheet.dart';
 import '../../../widgets/page_scaffold.dart';
 import '../../../widgets/state_message.dart';
 import '../../calendar/data/emotion_log_store.dart';
@@ -61,6 +63,11 @@ class _EmotionsIndexScreenState extends State<EmotionsIndexScreen> {
   Widget build(BuildContext context) {
     return PageScaffold(
       title: 'Emotions Index',
+      trailing: AppIconButton(
+        icon: CupertinoIcons.info,
+        semanticLabel: 'Emotion colours',
+        onPressed: () => showEmotionColorsSheet(context),
+      ),
       topPadding: AppSpacing.lg,
       children: [
         PeriodSelector(period: _period, onChanged: _changePeriod),

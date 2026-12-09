@@ -9,8 +9,8 @@ import '../../../core/styles/app_palette.dart';
 import '../../../widgets/feeltok_logo.dart';
 import '../data/onboarding_pages.dart';
 
-/// Shows the logo briefly, then opens the feed for a signed-in user or the
-/// onboarding screens for everyone else.
+/// Shows the logo briefly, then opens the feed for a signed-in user, the
+/// onboarding screens for a first-time visitor, or sign in for everyone else.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.isSignedIn});
 
@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _continue() {
     if (!mounted) return;
-    context.go(widget.isSignedIn() ? AppRoutes.feed : AppRoutes.onboarding);
+    context.go(widget.isSignedIn() ? AppRoutes.feed : AppRoutes.signedOutHome);
   }
 
   @override

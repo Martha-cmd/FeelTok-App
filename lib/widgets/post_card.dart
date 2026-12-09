@@ -8,7 +8,7 @@ import '../core/utils/date_labels.dart';
 import '../features/posts/data/post.dart';
 import 'app_avatar.dart';
 
-/// One post or curated story in a list. Shows a heart, and a delete button
+/// One post in a list. Shows a heart, and a delete button
 /// when [onDelete] is given.
 class PostCard extends StatelessWidget {
   const PostCard({super.key, required this.post, this.onLike, this.onDelete});
@@ -20,7 +20,7 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final kind = post.isCurated ? 'Curated story' : '${post.theme.label} post';
+    final kind = '${post.theme.label} post';
 
     return Container(
       width: double.infinity,
@@ -52,10 +52,6 @@ class PostCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          if (post.title != null) ...[
-            Text(post.title!, style: AppTextStyles.headline),
-            const SizedBox(height: AppSpacing.xs),
-          ],
           Text(post.body, style: AppTextStyles.body),
           const SizedBox(height: AppSpacing.xs),
           Row(
@@ -68,10 +64,41 @@ class PostCard extends StatelessWidget {
                   label: 'Delete post',
                   onPressed: onDelete,
                 ),
-              if (onLike != null) _likeButton(context),
+              if (onLike != null)
+                _likeButton(context)
+              else if (post.likeCount > 0)
+                _likeCount(context),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// A read-only count, for lists where the person cannot like (their own
+  /// posts), so they can still see who appreciated what they shared.
+  Widget _likeCount(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.md,
+      ),
+      child: Semantics(
+        label: '${post.likeCount} likes',
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                CupertinoIcons.heart_fill,
+                size: 22,
+                color: AppColors.red,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text('${post.likeCount}', style: AppTextStyles.caption),
+            ],
+          ),
+        ),
       ),
     );
   }

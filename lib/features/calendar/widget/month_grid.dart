@@ -12,13 +12,15 @@ class MonthGrid extends StatelessWidget {
     super.key,
     required this.month,
     required this.selectedDay,
-    required this.hasLogsOn,
+    required this.markerColorOn,
     required this.onDaySelected,
   });
 
   final DateTime month;
   final DateTime selectedDay;
-  final bool Function(DateTime day) hasLogsOn;
+
+  /// The colour to fill a day with, or null when nothing is logged on it.
+  final Color? Function(DateTime day) markerColorOn;
   final ValueChanged<DateTime> onDaySelected;
 
   static const double _rowHeight = 44;
@@ -55,7 +57,7 @@ class MonthGrid extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : DayCell(
                             day: day,
-                            hasLogs: hasLogsOn(day),
+                            markerColor: markerColorOn(day),
                             isSelected: DateLabels.sameDay(day, selectedDay),
                             isToday: DateLabels.sameDay(day, today),
                             onTap: () => onDaySelected(day),

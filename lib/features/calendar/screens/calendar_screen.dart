@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
+import '../../../core/styles/theme_colors.dart';
 import '../../../core/utils/date_labels.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_icon_button.dart';
@@ -91,7 +92,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           MonthGrid(
             month: _month,
             selectedDay: _selectedDay,
-            hasLogsOn: _store.hasLogsOn,
+            markerColorOn: (day) => _store.themeOn(day)?.color,
             onDaySelected: (day) => setState(() => _selectedDay = day),
           ),
           const SizedBox(height: AppSpacing.xl),

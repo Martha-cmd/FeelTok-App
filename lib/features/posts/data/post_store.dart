@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/config/dev_flags.dart';
 import '../../../core/constants/hi_six_theme.dart';
+import '../../calendar/data/emotion_log_store.dart';
 import '../../profile/data/profile_store.dart';
 import 'post.dart';
 import 'post_repository.dart';
@@ -84,9 +85,16 @@ class PostStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> add({required HiSixTheme theme, required String body}) async {
+  /// Posts to the feed and logs the same emotion for [day] (today by default).
+  Future<void> add({
+    required HiSixTheme theme,
+    required String body,
+    DateTime? day,
+  }) async {
+    final date = day ?? DateTime.now();
     final Post post;
     if (DevFlags.mockBackend) {
+      await EmotionLogStore.instance.add(theme: theme, date: date, note: body);
       post = Post(
         id: 'p${DateTime.now().microsecondsSinceEpoch}',
         authorName: ProfileStore.instance.displayName,
@@ -96,13 +104,21 @@ class PostStore extends ChangeNotifier {
         isMine: true,
       );
     } else {
-      post = await _repository.create(theme: theme, body: body.trim());
+      post = await _repository.create(
+        theme: theme,
+        body: body.trim(),
+        day: date,
+      );
       _mine = [post, ..._mine];
+      // The database logged the emotion too; fetch it for the calendar.
+      await EmotionLogStore.instance.refresh();
     }
     _posts = [post, ..._posts];
     notifyListeners();
   }
 
+  /// Deleting a post does not delete the emotion log it created: that is the
+  /// person's own record of the day.
   Future<void> delete(String id) async {
     if (!DevFlags.mockBackend) await _repository.delete(id);
     _posts = _posts.where((post) => post.id != id).toList();
@@ -110,11 +126,26 @@ class PostStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Likes stay on this phone for now (decision D3).
-  void toggleLike(String id) {
-    final index = _posts.indexWhere((post) => post.id == id);
-    if (index == -1) return;
-    _posts[index] = _posts[index].toggleLike();
+  /// Shows the like at once, then saves it. If saving fails, the like is taken
+  /// back and the error is thrown for the screen to explain.
+  Future<void> toggleLike(String id) async {
+    final before = _posts.where((post) => post.id == id).firstOrNull;
+    if (before == null) return;
+    _replace(before.toggleLike());
+
+    if (DevFlags.mockBackend) return;
+    try {
+      await _repository.setLiked(id, liked: !before.likedByMe);
+    } catch (_) {
+      _replace(before);
+      rethrow;
+    }
+  }
+
+  /// Swaps in a changed post in both lists.
+  void _replace(Post post) {
+    _posts = [for (final p in _posts) p.id == post.id ? post : p];
+    _mine = [for (final p in _mine) p.id == post.id ? post : p];
     notifyListeners();
   }
 
@@ -150,16 +181,6 @@ class PostStore extends ChangeNotifier {
             'I am sorry I missed your call last night. I should have made time.',
         createdAt: now.subtract(const Duration(hours: 5)),
         likeCount: 2,
-      ),
-      Post(
-        id: 'c1',
-        authorName: 'FeelTok',
-        theme: HiSixTheme.mindfulness,
-        title: 'Three slow breaths',
-        body:
-            'Before you reply to a hard message, breathe in for four counts and out for six. Do it three times. The reply you write after will be kinder.',
-        createdAt: now.subtract(const Duration(hours: 9)),
-        likeCount: 11,
       ),
       Post(
         id: 'p3',

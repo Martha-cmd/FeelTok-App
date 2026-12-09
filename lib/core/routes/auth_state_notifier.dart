@@ -7,6 +7,7 @@ import '../config/dev_flags.dart';
 import '../network/mock_session.dart';
 import '../network/session_data.dart';
 import '../network/supabase_service.dart';
+import '../storage/onboarding_flag.dart';
 
 /// What the router needs to know about the signed-in state.
 abstract interface class RouterAuth implements Listenable {
@@ -38,6 +39,8 @@ class AuthStateNotifier extends ChangeNotifier implements RouterAuth {
 
   void _onChange(AuthState state) {
     _isSignedIn = state.session != null;
+    // Someone who has signed in does not need the introduction again.
+    if (_isSignedIn) OnboardingFlag.markSeen();
 
     if (!DevFlags.mockBackend) {
       if (state.event == AuthChangeEvent.signedOut) {

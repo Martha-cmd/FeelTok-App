@@ -99,8 +99,31 @@ Keys are passed at build time and never committed.
    For a phone or emulator, replace `-d chrome` with the device id from `flutter devices`.
 
 - `MOCK_BACKEND=true`, or leaving it out, runs the app on made-up data in memory with no Supabase project. Any six-character invite code is accepted and nothing is saved.
+- The onboarding screens show once per device. After that, and after logging out or deleting an account, the app opens on the sign-in screen, which has an "Enter invite code" link. To see onboarding again, clear the app's data or reinstall it.
+- The Notifications screen shows three fixed FeelTok tips and nothing else (push notifications, FA-12, are out of scope). The feed shows members' posts only.
 - Use only the **anon** (publishable) key in the app. The `service_role` key must never appear in Flutter code or in GitHub.
 - `.env` is git-ignored. With `MOCK_BACKEND=false` and no keys, the app shows a setup message.
+
+### Run it in a GitHub Codespace
+
+A Codespace needs no installs on your own computer. The `.devcontainer` folder installs Flutter (the version in `.flutter-version`) when the Codespace is created.
+
+1. Once, in the GitHub repo: **Settings > Secrets and variables > Codespaces**, add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `MOCK_BACKEND` (`false`). Use the anon key only.
+2. Open the repo, then **Code > Codespaces > Create codespace on main**.
+3. In the Codespace terminal run `bash scripts/run_web.sh`. The app opens on forwarded port 8080. Press `r` to hot reload after a change.
+
+### Host the web app (Netlify)
+
+Netlify can build and publish the app on every push to GitHub. `netlify.toml` and `scripts/netlify_build.sh` do the work, including installing Flutter.
+
+1. In Netlify: **Add new site > Import an existing project**, pick the GitHub repo and the `main` branch. The build settings come from `netlify.toml`.
+2. In **Site configuration > Environment variables**, add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `MOCK_BACKEND` (`false`).
+3. Deploy. The first build takes a few minutes.
+4. Add the site's address to Supabase under **Authentication > URL Configuration** (Site URL and Redirect URLs).
+
+Everyone who opens the site shares the one real database, so use made-up content.
+
+When the app runs on made-up data (`MOCK_BACKEND` true or missing), a red "DEMO DATA" ribbon shows in the corner of every screen.
 
 ### Set up the Supabase project (once)
 

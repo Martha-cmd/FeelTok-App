@@ -15,14 +15,29 @@ void main() {
       'author_id': 'me',
       'author_name': 'Amara',
       'theme': 'thankYou',
-      'title': null,
       'body': 'Thank you',
       'created_at': created,
     }, myId: 'me');
 
     expect(post.theme, HiSixTheme.thankYou);
     expect(post.isMine, isTrue);
-    expect(post.isCurated, isFalse);
+  });
+
+  test('a feed row carries its like count and whether I liked it', () {
+    final post = Post.fromRow({
+      'id': '1',
+      'author_id': 'someone',
+      'author_name': 'Ken',
+      'theme': 'love',
+      'body': 'Hello',
+      'created_at': created,
+      'like_count': 3,
+      'liked_by_me': true,
+    }, myId: 'me');
+
+    expect(post.likeCount, 3);
+    expect(post.likedByMe, isTrue);
+    expect(post.isMine, isFalse);
   });
 
   test('an emotion log row keeps its calendar day', () {

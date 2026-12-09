@@ -28,4 +28,14 @@ class EmotionLog {
   final HiSixTheme theme;
   final DateTime createdAt;
   final String note;
+
+  /// How long after logging an emotion it can still be deleted, to undo a
+  /// mistake. The database enforces the same limit.
+  static const Duration deleteWindow = Duration(hours: 5);
+
+  /// Time left to delete this log, or null once the window has closed.
+  Duration? deletableFor(DateTime now) {
+    final left = deleteWindow - now.difference(createdAt);
+    return left > Duration.zero ? left : null;
+  }
 }

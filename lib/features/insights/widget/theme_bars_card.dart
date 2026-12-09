@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../../core/constants/hi_six_theme.dart';
-import '../../../core/styles/app_colors.dart';
 import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
+import '../../../core/styles/theme_colors.dart';
 import '../../../widgets/outlined_card.dart';
 
 /// One bar per Hi Six theme, longest first.
@@ -34,13 +34,14 @@ class ThemeBarsCard extends StatelessWidget {
           Text(title, style: AppTextStyles.label),
           const SizedBox(height: AppSpacing.md),
           for (final entry in entries)
-            _row(context, entry.key.label, entry.value, maxCount),
+            _row(context, entry.key, entry.value, maxCount),
         ],
       ),
     );
   }
 
-  Widget _row(BuildContext context, String label, int count, int maxCount) {
+  Widget _row(BuildContext context, HiSixTheme theme, int count, int maxCount) {
+    final label = theme.label;
     final fraction = maxCount == 0 ? 0.0 : count / maxCount;
 
     return Padding(
@@ -63,7 +64,7 @@ class ThemeBarsCard extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: FractionallySizedBox(
                       widthFactor: fraction,
-                      child: Container(color: AppColors.green),
+                      child: Container(color: theme.color),
                     ),
                   ),
                 ),

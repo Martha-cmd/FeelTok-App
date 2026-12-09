@@ -27,13 +27,22 @@ class EmotionLogStore extends ChangeNotifier {
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
   }
 
-  bool hasLogsOn(DateTime day) => logsOn(day).isNotEmpty;
+  /// The most recently logged emotion on a day, which sets its colour.
+  HiSixTheme? themeOn(DateTime day) => logsOn(day).lastOrNull?.theme;
 
   Future<void> load() async {
     if (DevFlags.mockBackend) return;
     _logs = await _repository.mine();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  /// Reloads after something else, such as a post, logged an emotion. A failure
+  /// is ignored: the new entry appears the next time the logs load.
+  Future<void> refresh() async {
+    try {
+      await load();
+    } catch (_) {}
   }
 
   Future<void> add({
@@ -49,7 +58,7 @@ class EmotionLogStore extends ChangeNotifier {
         date: DateLabels.dateOnly(date),
         theme: theme,
         note: note.trim(),
-        createdAt: DateLabels.sameDay(date, now) ? now : date,
+        createdAt: now,
       );
     } else {
       log = await _repository.create(
@@ -59,6 +68,13 @@ class EmotionLogStore extends ChangeNotifier {
       );
     }
     _logs = [..._logs, log];
+    notifyListeners();
+  }
+
+  /// Deletes a log. Only allowed for [EmotionLog.deleteWindow] after logging.
+  Future<void> delete(String id) async {
+    if (!DevFlags.mockBackend) await _repository.delete(id);
+    _logs = _logs.where((log) => log.id != id).toList();
     notifyListeners();
   }
 

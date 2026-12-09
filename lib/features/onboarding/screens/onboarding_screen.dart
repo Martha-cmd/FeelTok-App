@@ -5,6 +5,7 @@ import '../../../core/styles/app_colors.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/text_link.dart';
+import '../../../core/storage/onboarding_flag.dart';
 import '../data/onboarding_pages.dart';
 import '../widget/onboarding_page.dart';
 import '../widget/onboarding_progress.dart';
@@ -29,6 +30,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   bool get _isLastPage => _page == onboardingPages.length - 1;
 
+  void _onPageChanged(int index) {
+    setState(() => _page = index);
+    if (_isLastPage) OnboardingFlag.markSeen();
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -52,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           PageView.builder(
             controller: _controller,
             itemCount: onboardingPages.length,
-            onPageChanged: (index) => setState(() => _page = index),
+            onPageChanged: _onPageChanged,
             itemBuilder: (_, index) => OnboardingPage(
               data: onboardingPages[index],
               bottomSpace:

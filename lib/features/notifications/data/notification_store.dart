@@ -4,42 +4,40 @@ import 'package:flutter/painting.dart';
 import '../../../core/styles/app_colors.dart';
 import 'notification_item.dart';
 
-/// Sample notifications. Push notifications (FA-12) are a later release, so
-/// this list only holds made-up data.
+/// The notifications list. Push notifications (FA-12) are a later release, so
+/// for now it holds three fixed tips from FeelTok and nothing else.
 class NotificationStore extends ChangeNotifier {
-  NotificationStore._() {
-    final now = DateTime.now();
-    _items = [
-      NotificationItem(
-        id: 'n1',
-        text: 'Dio sent you love on your post',
-        createdAt: now.subtract(const Duration(hours: 2)),
-        color: AppColors.avatarPink,
-      ),
-      NotificationItem(
-        id: 'n2',
-        text: 'Ken invited you to a therapy group',
-        createdAt: now.subtract(const Duration(hours: 2, minutes: 10)),
-        color: const Color(0xFFA8DDF7),
-      ),
-      NotificationItem(
-        id: 'n3',
-        text: 'How are you feeling today? Log a happy emotion',
-        createdAt: DateTime(now.year, now.month, now.day, 8),
-        color: AppColors.green,
-      ),
-      NotificationItem(
-        id: 'n4',
-        text: 'How are you feeling today? Log a happy emotion',
-        createdAt: now.subtract(const Duration(days: 1)),
-        color: AppColors.green,
-      ),
-    ];
-  }
+  NotificationStore._();
 
   static final NotificationStore instance = NotificationStore._();
 
-  late List<NotificationItem> _items;
+  List<NotificationItem> _items = const [
+    NotificationItem(
+      id: 'tip-breaths',
+      title: 'Three slow breaths',
+      text:
+          'Before you reply to a hard message, breathe in for four counts and '
+          'out for six. Do it three times. The reply you write after will be '
+          'kinder.',
+      color: AppColors.green,
+    ),
+    NotificationItem(
+      id: 'tip-name',
+      title: 'Say the name',
+      text:
+          'A thank you lands better when you say who it is for and what they '
+          'did. Try it once today.',
+      color: AppColors.avatarPink,
+    ),
+    NotificationItem(
+      id: 'tip-apology',
+      title: 'An apology without a but',
+      text:
+          'Say what happened and how you will do better. Leave out the '
+          'explanation until they ask for it.',
+      color: Color(0xFFA8DDF7),
+    ),
+  ];
 
   List<NotificationItem> get items => List.unmodifiable(_items);
 

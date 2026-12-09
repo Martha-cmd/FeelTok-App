@@ -7,6 +7,7 @@ import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../widgets/loading_view.dart';
 import '../../../widgets/post_card.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../../../widgets/state_message.dart';
 import '../../notifications/data/notification_store.dart';
 import '../../posts/data/post.dart';
@@ -15,7 +16,7 @@ import '../widget/active_filter_bar.dart';
 import '../widget/feed_header.dart';
 import '../widget/theme_filter_sheet.dart';
 
-/// The home tab: posts and curated stories, newest first, filterable by theme.
+/// The home tab: members' posts, newest first, filterable by theme.
 class FeedScreen extends StatefulWidget {
   const FeedScreen({super.key});
 
@@ -158,7 +159,10 @@ class _FeedScreenState extends State<FeedScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (_, index) => PostCard(
               post: items[index],
-              onLike: () => _posts.toggleLike(items[index].id),
+              onLike: () => runWithAlert(
+                context,
+                () => _posts.toggleLike(items[index].id),
+              ),
             ),
           ),
         ),

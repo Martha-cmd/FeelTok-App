@@ -195,7 +195,7 @@ class AppRouter {
     }
 
     if (!_auth.isSignedIn) {
-      if (!AppRoutes.public.contains(location)) return AppRoutes.onboarding;
+      if (!AppRoutes.public.contains(location)) return AppRoutes.signedOutHome;
       // Registration is only reachable with a code the server accepted.
       if (location == AppRoutes.register && state.extra is! String) {
         return AppRoutes.invite;

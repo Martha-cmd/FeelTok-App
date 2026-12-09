@@ -1,0 +1,9 @@
+[build]
+  command = "bash scripts/netlify_build.sh"
+  publish = "build/web"
+
+# Any address opens the app, so a refresh on an inner page still works.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

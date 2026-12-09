@@ -99,6 +99,11 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppButton(label: 'Sign in', isLoading: _isLoading, onPressed: _submit),
+        TextLink(
+          prefix: "Don't have an account?",
+          label: 'Enter invite code',
+          onPressed: () => context.push(AppRoutes.invite),
+        ),
       ],
     );
   }

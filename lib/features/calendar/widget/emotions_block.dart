@@ -26,8 +26,10 @@ class EmotionsBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (logs.isEmpty) return _empty(context);
+
     return OutlinedCard(
-      onTap: logs.isEmpty ? null : onTap,
+      onTap: onTap,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,40 +48,57 @@ class EmotionsBlock extends StatelessWidget {
     );
   }
 
-  Widget _top(BuildContext context) {
-    final subtitle = logs.isEmpty
-        ? (hasAnyLogs
-              ? '${DateLabels.dayLong(day)} · No entries'
-              : 'No happy days yet')
-        : '${DateLabels.dayLong(day)} · Tap to see entries';
+  /// Nothing logged: the title and one line, centred, so it cannot be mistaken
+  /// for a logged emotion.
+  Widget _empty(BuildContext context) {
+    final subtitle = hasAnyLogs
+        ? '${DateLabels.dayLong(day)} · No entries'
+        : 'No happy days logged yet';
 
+    return OutlinedCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Emotions Block', style: AppTextStyles.label),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.caption.secondary(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _top(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Emotions Block', style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.xs),
-        Text(subtitle, style: AppTextStyles.caption.secondary(context)),
-        if (logs.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final theme in {for (final log in logs) log.theme})
-                ThemeTag(label: theme.label),
-            ],
-          ),
-        ],
+        Text(
+          '${DateLabels.dayLong(day)} · Tap to see entries',
+          style: AppTextStyles.caption.secondary(context),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final theme in {for (final log in logs) log.theme})
+              ThemeTag(label: theme.label),
+          ],
+        ),
       ],
     );
   }
 
   String _bottomText() {
-    if (logs.isEmpty) {
-      return hasAnyLogs
-          ? 'Tap a highlighted day to see what you logged.'
-          : 'Log a happy emotion and the day will light up here.';
-    }
     final note = logs
         .firstWhere((log) => log.note.isNotEmpty, orElse: () => logs.first)
         .note;

@@ -4,6 +4,7 @@ import 'core/routes/app_router.dart';
 import 'core/routes/auth_state_notifier.dart';
 import 'core/styles/app_theme.dart';
 import 'core/styles/theme_controller.dart';
+import 'widgets/demo_data_banner.dart';
 
 /// The root of the user app.
 class FeelTokApp extends StatefulWidget {
@@ -57,6 +58,7 @@ class _FeelTokAppState extends State<FeelTokApp> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.of(_brightness),
       routerConfig: _appRouter.router,
+      builder: (_, child) => DemoDataBanner(child: child!),
     );
   }
 }
