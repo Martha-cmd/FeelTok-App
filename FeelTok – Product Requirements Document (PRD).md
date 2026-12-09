@@ -278,7 +278,7 @@ As the Super Admin, I want a panel listing users and their activity so that I ca
 - **View users:** Given I am logged in as Super Admin, when I open the Users page, then I see all users with registration date and status.
 - **Access control:** Given I am a normal user, when I try to open the admin panel, then access is denied and I see no admin data.
 - **User activity:** Given I select a user, when their page opens, then I see their recent activity.
-- **Build notes:** web only. Check the role on the server through Row Level Security, not only by hiding menu items. Stretch: create invite codes and add curated stories from the panel.
+- **Build notes:** web only. Check the role on the server through Row Level Security, not only by hiding menu items. The database side is ready (D26): `admin_users()` and `admin_user_activity(uid)` return the data to a Super Admin only; the screens are still to be built. Stretch: create invite codes and add curated stories from the panel (the database already allows the Super Admin to do both).
 - **Screens:** admin login, users list, user detail. These are not yet in Figma; draw simple wireframes first.
 
 ### Supporting screens that belong to no single acceptance criterion
@@ -395,7 +395,7 @@ FeelTok is one Flutter codebase that builds the mobile app and the web builds, t
 | Backend | Supabase: Auth, Postgres, Realtime, Storage, Edge Functions | One shared project for all three students |
 | State management | None yet; plain `ChangeNotifier` for auth state | Riverpod is still to be confirmed (D5, D11); keep one approach everywhere |
 | Navigation | `go_router` | Route guards for signed-out, no-invite and admin cases |
-| Admin panel | Flutter Web, second entry point `lib/main_admin.dart`, same repo | Alternative: a small React app. Decision D4 |
+| Admin panel | Flutter Web, second entry point `lib/main_admin.dart`, same repo | Decision D4. A second Netlify site builds it |
 | Hosting | Netlify for the web builds, built from GitHub on every push; APK attached to a GitHub Release | Lecturer opens a link with no sign-up. Teammates can work in a GitHub Codespace (D21) |
 | Local storage | `shared_preferences` | Remembers that onboarding was seen (D20). Added with approval |
 | Source control | Git and GitHub, protected `main` | Section 13 |
@@ -636,7 +636,7 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D1 | Does a Hi Six post also create an emotion log? | Settled 9 Dec: yes. The `create_post` function saves the post and its emotion log together, linked by `emotion_logs.post_id`, using the phone's date. On the Log emotion screen, the "Share to feed" switch (shown for today only, off by default) posts the note too, so the note is then required. Deleting a post keeps its log (settled 9 Dec after a first try at deleting both: the log is the person's own record, see D25) |
 | D2 | Are direct messages needed? | No; a group of two people covers it. Confirm with the lecturer |
 | D3 | Are reactions on posts in scope? | Settled 9 Dec (D23): yes, a like, saved in the database |
-| D4 | Admin panel as Flutter Web or React? | Flutter Web, same repo |
+| D4 | Admin panel as Flutter Web or React? | Settled 9 Dec: Flutter Web, in this repo, entry point `lib/main_admin.dart`, screens in `lib/features/admin/`. It is deployed as a second Netlify site from the same repo, with `FLUTTER_TARGET=lib/main_admin.dart` set in that site's environment variables |
 | D5 | Final Flutter confirmation from all three students | Flutter, with the team's agreement recorded |
 | D6 | Final submission date | Settled 9 Dec: 15 Dec |
 | D7 | Which Zephyr edition does the lecturer expect, and is she added to Jira? | Ask the lecturer |
@@ -658,6 +658,7 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D23 | Likes saved in the database | Settled 9 Dec: replaces the screen-only like in D3, D17 and D18. A member can like a post once and take the like back; the `post_likes` table holds one row per person per post, and the feed shows the count and whether the signed-in person liked it. Everyone signed in can see the counts, not who liked. A member's own My Posts list shows the count. Deleting a post or an account removes its likes |
 | D24 | Colours for the six themes | Settled 9 Dec: a logged day on the calendar is filled with its emotion's colour (the most recent emotion when a day has several). Love is pink, Gratitude yellow, Apology light blue, Appreciation orange, Mindfulness lavender and Thank you green. Figma only defines yellow, so the other colours are new and all take black text |
 | D25 | Deleting emotion logs, and the colour guide | Settled 9 Dec: a person can delete an emotion log for 5 hours after logging it, to undo a mistake. After that it stays, so the calendar and Emotions Index stay an honest record. The database enforces the window (a delete rule on `created_at`), and the app cannot set the logging time or edit a log. A log is deleted from the day's entries, with a confirmation, and shows the time left. Deleting a post never deletes its log. An info icon on the Emotions Index and on the day's entries opens a sheet that explains the six emotions and their colours (D24); the Emotions Index bars use the same colours |
+| D26 | Super Admin groundwork | Settled 9 Dec: the database functions `admin_users()` (all users with registration date, status, post and log counts, last activity) and `admin_user_activity(uid)` (a person's 30 latest posts and emotion logs) refuse anyone who is not a Super Admin. Private group messages are never returned. A Super Admin is made by setting `profiles.role` in the database (the app cannot). `lib/main_admin.dart` and a placeholder `AdminApp` exist; the screens are built under FA-11 |
 
 ## 17. Build order and instructions for Claude Code
 

@@ -112,6 +112,16 @@ A Codespace needs no installs on your own computer. The `.devcontainer` folder i
 2. Open the repo, then **Code > Codespaces > Create codespace on main**.
 3. In the Codespace terminal run `bash scripts/run_web.sh`. The app opens on forwarded port 8080. Press `r` to hot reload after a change.
 
+### Run the Super Admin panel (FA-11)
+
+The panel is a second entry point in the same project. It only shows data to a Super Admin; the database refuses everyone else.
+
+```bash
+flutter run -d chrome -t lib/main_admin.dart --dart-define-from-file=.env
+```
+
+In a Codespace, run `FLUTTER_TARGET=lib/main_admin.dart bash scripts/run_web.sh`. A Super Admin is made by setting `role` to `super_admin` on that person's row in the `profiles` table (Table Editor or SQL Editor); the app cannot do this.
+
 ### Host the web app (Netlify)
 
 Netlify can build and publish the app on every push to GitHub. `netlify.toml` and `scripts/netlify_build.sh` do the work, including installing Flutter.
@@ -122,6 +132,8 @@ Netlify can build and publish the app on every push to GitHub. `netlify.toml` an
 4. Add the site's address to Supabase under **Authentication > URL Configuration** (Site URL and Redirect URLs).
 
 Everyone who opens the site shares the one real database, so use made-up content.
+
+For the admin panel, make a second Netlify site from the same repo with the same three environment variables plus `FLUTTER_TARGET` set to `lib/main_admin.dart`, and add its address to the Supabase redirect URLs.
 
 When the app runs on made-up data (`MOCK_BACKEND` true or missing), a red "DEMO DATA" ribbon shows in the corner of every screen.
 

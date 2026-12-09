@@ -11,7 +11,9 @@ if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
   exit 1
 fi
 
+# FLUTTER_TARGET=lib/main_admin.dart runs the Super Admin panel instead.
 flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080 \
+  --target="${FLUTTER_TARGET:-lib/main.dart}" \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
   --dart-define=MOCK_BACKEND="${MOCK_BACKEND:-false}"
