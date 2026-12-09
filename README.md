@@ -27,20 +27,21 @@ A Super Admin monitors users and their activity.
 
 ## Feature status
 
-No story is complete yet. All the screens are built and run on sample data while `DevFlags.mockBackend` is on (see below): onboarding, invite code, auth, feed, create post, notifications, calendar, Emotions Index, groups and chat, and settings. Nothing is saved to Supabase yet. The Supabase side (`verify_invite_code`, the `register` and `delete-account` Edge Functions, the tables and Row Level Security) is still to be built before any story can be tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
+No story is marked Done yet. The screens are connected to Supabase in code (database, access rules and server functions are in `supabase/`), but they still need to be deployed to the shared project and tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
 
 | Key   | Story                                 | Priority | Status      |
 | ----- | ------------------------------------- | -------- | ----------- |
-| FA-1  | Invite-only code verification         | Must     | In progress (screens built, server function pending) |
-| FA-3  | Story-based registration and login    | Must     | In progress (screens built, Edge Function pending) |
-| FA-4  | Create Hi Six post                    | Must     | In progress (screens built with sample data) |
-| FA-5  | Feed and emotion filters              | Must     | In progress (screens built with sample data) |
-| FA-11 | Super Admin panel                     | Must     | Not started |
-| FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (screens built with sample data) |
-| FA-9  | Emotions Index Dashboard              | Should   | In progress (screens built with sample data) |
-| FA-10 | Groups and real-time chat             | Should   | In progress (screens built with sample data, no real-time yet) |
+| FA-1  | Invite-only code verification         | Must     | In progress (connected, to be deployed and tested) |
+| FA-3  | Story-based registration and login    | Must     | In progress (connected, to be deployed and tested) |
+| FA-4  | Create Hi Six post                    | Must     | In progress (connected, to be deployed and tested) |
+| FA-5  | Feed and emotion filters              | Must     | In progress (connected, to be deployed and tested) |
+| FA-13 | Invite-a-friend (one single-use code per member) | Could | In progress (connected, needs the new migration pushed and tested) |
+| FA-11 | Super Admin panel                     | Must     | Not started (database rules only, no admin screens) |
+| FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (connected, to be deployed and tested) |
+| FA-9  | Emotions Index Dashboard              | Should   | In progress (connected, to be deployed and tested) |
+| FA-10 | Groups and real-time chat             | Should   | In progress (connected with real-time chat, to be deployed and tested) |
 
-**Out of scope for this release:** push notifications (FA-12), invite-a-friend (FA-13), crowdfunding integration (FA-14), platforms to spread smiles (FA-15), direct one-to-one messages, social login and in-app payments.
+**Out of scope for this release:** push notifications (FA-12), crowdfunding integration (FA-14), platforms to spread smiles (FA-15), direct one-to-one messages, social login and in-app payments.
 
 ## Planned tech stack
 
@@ -73,11 +74,11 @@ cd feeltok
 flutter pub get
 ```
 
-### Configure Supabase and run
+### Configure and run
 
 Keys are passed at build time and never committed.
 
-1. Copy the example file and fill in your own Supabase project values:
+1. Copy the example file and fill in the Supabase project values:
 
    ```bash
    cp .env.example .env
@@ -85,7 +86,8 @@ Keys are passed at build time and never committed.
 
    ```text
    SUPABASE_URL=https://<your-project>.supabase.co
-   SUPABASE_ANON_KEY=<your-anon-key>
+   SUPABASE_ANON_KEY=<your-anon-or-publishable-key>
+   MOCK_BACKEND=false
    ```
 
 2. Run with the file:
@@ -94,15 +96,32 @@ Keys are passed at build time and never committed.
    flutter run -d chrome --dart-define-from-file=.env
    ```
 
-   For an Android emulator or device, replace `-d chrome` with the device id from `flutter devices`.
+   For a phone or emulator, replace `-d chrome` with the device id from `flutter devices`.
 
-- Use only the **anon** key in the app. The `service_role` key must never appear in Flutter code or in GitHub.
-- `.env` is git-ignored. If the keys are missing, the app shows a setup message instead of crashing.
-- Database changes will live in `supabase/migrations/` so any teammate can rebuild the database and load the demo data.
+- `MOCK_BACKEND=true`, or leaving it out, runs the app on made-up data in memory with no Supabase project. Any six-character invite code is accepted and nothing is saved.
+- Use only the **anon** (publishable) key in the app. The `service_role` key must never appear in Flutter code or in GitHub.
+- `.env` is git-ignored. With `MOCK_BACKEND=false` and no keys, the app shows a setup message.
 
-### Mock backend (temporary)
+### Set up the Supabase project (once)
 
-While the screens are being built, `DevFlags.mockBackend` in `lib/core/config/dev_flags.dart` is `true`. Any six-character invite code is accepted, and sign-up, sign-in, forgot password and reset password succeed without Supabase. Set it to `false` once the Supabase functions and tables exist.
+You need the [Supabase CLI](https://supabase.com/docs/guides/cli) and access to the project. The project reference is the first part of `SUPABASE_URL`.
+
+```bash
+supabase login
+supabase link --project-ref <project-ref>
+supabase db push --remote --include-seed
+supabase functions deploy register --no-verify-jwt --use-api
+supabase functions deploy delete-account --no-verify-jwt --use-api
+```
+
+Then in the Supabase dashboard:
+
+1. **Authentication > Sign In / Providers:** turn off "Allow new users to sign up". Accounts are created only by the `register` function.
+2. **Authentication > URL Configuration:** set the Site URL to the web app's address, and add that address, `http://localhost:*` and `feeltok://reset-password` to the Redirect URLs.
+3. **Table Editor > invite_codes:** copy a code to register with. `seed.sql` creates five random ones that last 30 days.
+4. Optional demo data: create `amara@example.com`, `okafor@example.com` and `tunde@example.com` under **Authentication > Users** (with Auto Confirm), then run `supabase/seed_demo.sql` in the SQL Editor. Tunde is the Super Admin.
+
+Password reset emails use Supabase's built-in mail service, which is rate limited and may only deliver to the project team's addresses. Add your own SMTP provider to send to anyone.
 
 ### Light and dark theme
 
@@ -130,7 +149,7 @@ feeltok/
     core/
       config/            build-time environment values
       error/             plain-language error messages
-      network/           Supabase client
+      network/           Supabase client and session data
       routes/            route paths, guards, home shell with the tab bar
       styles/            colours, text styles, spacing, ThemeData
     widgets/             shared widgets used by more than one feature
@@ -139,7 +158,7 @@ feeltok/
                          calendar, insights, groups
   test/                  unit and widget tests, mirrors lib/
   integration_test/
-  supabase/              (planned) migrations, seed.sql, functions
+  supabase/              migrations, seed data and Edge Functions
   docs/                  (planned) design, evidence per sprint
 ```
 

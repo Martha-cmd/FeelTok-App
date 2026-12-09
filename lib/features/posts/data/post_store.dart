@@ -4,12 +4,136 @@ import '../../../core/config/dev_flags.dart';
 import '../../../core/constants/hi_six_theme.dart';
 import '../../profile/data/profile_store.dart';
 import 'post.dart';
+import 'post_repository.dart';
 
-/// Holds the posts in memory while the backend is mocked.
+/// The posts the screens show. With the mock backend they are made up and kept
+/// in memory; otherwise they come from Supabase.
 class PostStore extends ChangeNotifier {
-  PostStore._() {
+  PostStore._();
+
+  static final PostStore instance = PostStore._();
+
+  static const int pageSize = 20;
+
+  final PostRepository _repository = PostRepository();
+
+  late List<Post> _posts = _initialPosts();
+  List<Post> _mine = [];
+  HiSixTheme? _theme;
+  bool _hasMore = false;
+  bool _isLoadingMore = false;
+  bool _mineLoaded = false;
+
+  /// Counts feed requests, so a slow, outdated answer is ignored.
+  int _request = 0;
+
+  List<Post> get all => List.unmodifiable(_posts);
+
+  List<Post> get mine => DevFlags.mockBackend
+      ? _posts.where((post) => post.isMine).toList()
+      : List.of(_mine);
+
+  bool get isMineLoaded => DevFlags.mockBackend || _mineLoaded;
+
+  /// Newest first, optionally only one theme.
+  List<Post> filtered(HiSixTheme? theme) {
+    final items = theme == null
+        ? _posts
+        : _posts.where((post) => post.theme == theme);
+    return items.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  /// Fetches the first page of the feed.
+  Future<void> load({HiSixTheme? theme}) async {
+    if (DevFlags.mockBackend) return DevFlags.simulateNetwork();
+
+    final request = ++_request;
+    final page = await _repository.feed(limit: pageSize, theme: theme);
+    if (request != _request) return;
+
+    _theme = theme;
+    _posts = page;
+    _hasMore = page.length == pageSize;
+    notifyListeners();
+  }
+
+  /// Fetches the next page when the person nears the end of the list.
+  Future<void> loadMore() async {
+    if (!_hasMore || _isLoadingMore || _posts.isEmpty) return;
+    _isLoadingMore = true;
+    final request = _request;
+    try {
+      final page = await _repository.feed(
+        limit: pageSize,
+        theme: _theme,
+        before: filtered(null).last.createdAt,
+      );
+      if (request != _request) return;
+      _posts = [..._posts, ...page];
+      _hasMore = page.length == pageSize;
+      notifyListeners();
+    } finally {
+      _isLoadingMore = false;
+    }
+  }
+
+  Future<void> loadMine() async {
+    if (DevFlags.mockBackend) return;
+    _mine = await _repository.mine();
+    _mineLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> add({required HiSixTheme theme, required String body}) async {
+    final Post post;
+    if (DevFlags.mockBackend) {
+      post = Post(
+        id: 'p${DateTime.now().microsecondsSinceEpoch}',
+        authorName: ProfileStore.instance.displayName,
+        theme: theme,
+        body: body.trim(),
+        createdAt: DateTime.now(),
+        isMine: true,
+      );
+    } else {
+      post = await _repository.create(theme: theme, body: body.trim());
+      _mine = [post, ..._mine];
+    }
+    _posts = [post, ..._posts];
+    notifyListeners();
+  }
+
+  Future<void> delete(String id) async {
+    if (!DevFlags.mockBackend) await _repository.delete(id);
+    _posts = _posts.where((post) => post.id != id).toList();
+    _mine = _mine.where((post) => post.id != id).toList();
+    notifyListeners();
+  }
+
+  /// Likes stay on this phone for now (decision D3).
+  void toggleLike(String id) {
+    final index = _posts.indexWhere((post) => post.id == id);
+    if (index == -1) return;
+    _posts[index] = _posts[index].toggleLike();
+    notifyListeners();
+  }
+
+  void clear() {
+    _request++;
+    _posts = _initialPosts();
+    _mine = [];
+    _theme = null;
+    _hasMore = false;
+    _mineLoaded = false;
+    notifyListeners();
+  }
+
+  static List<Post> _initialPosts() =>
+      DevFlags.mockBackend ? _samplePosts() : [];
+
+  static List<Post> _samplePosts() {
     final now = DateTime.now();
-    _posts = [
+    return [
       Post(
         id: 'p1',
         authorName: 'Dio',
@@ -63,50 +187,5 @@ class PostStore extends ChangeNotifier {
         likeCount: 6,
       ),
     ];
-  }
-
-  static final PostStore instance = PostStore._();
-
-  late List<Post> _posts;
-
-  List<Post> get all => List.unmodifiable(_posts);
-
-  List<Post> get mine => _posts.where((post) => post.isMine).toList();
-
-  /// Newest first, optionally only one theme.
-  List<Post> filtered(HiSixTheme? theme) {
-    final items = theme == null
-        ? _posts
-        : _posts.where((post) => post.theme == theme);
-    return items.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-  }
-
-  /// Simulates fetching the feed.
-  Future<void> load() => DevFlags.simulateNetwork();
-
-  void add({required HiSixTheme theme, required String body}) {
-    _posts.add(
-      Post(
-        id: 'p${DateTime.now().microsecondsSinceEpoch}',
-        authorName: ProfileStore.instance.displayName,
-        theme: theme,
-        body: body.trim(),
-        createdAt: DateTime.now(),
-        isMine: true,
-      ),
-    );
-    notifyListeners();
-  }
-
-  void delete(String id) {
-    _posts.removeWhere((post) => post.id == id);
-    notifyListeners();
-  }
-
-  void toggleLike(String id) {
-    final index = _posts.indexWhere((post) => post.id == id);
-    if (index == -1) return;
-    _posts[index] = _posts[index].toggleLike();
-    notifyListeners();
   }
 }

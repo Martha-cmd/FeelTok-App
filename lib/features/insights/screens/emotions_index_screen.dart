@@ -6,8 +6,11 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
 import '../../../core/utils/date_labels.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/loading_view.dart';
 import '../../../widgets/page_scaffold.dart';
+import '../../../widgets/state_message.dart';
 import '../../calendar/data/emotion_log_store.dart';
+import '../data/stats_repository.dart';
 import '../domain/emotion_stats.dart';
 import '../widget/period_selector.dart';
 import '../widget/stats_summary_card.dart';
@@ -23,55 +26,98 @@ class EmotionsIndexScreen extends StatefulWidget {
 
 class _EmotionsIndexScreenState extends State<EmotionsIndexScreen> {
   final EmotionLogStore _store = EmotionLogStore.instance;
+  final StatsRepository _repository = StatsRepository();
 
   StatsPeriod _period = StatsPeriod.month;
+  late Future<EmotionStats> _stats = _fetch();
+
+  @override
+  void initState() {
+    super.initState();
+    // A newly logged emotion changes the figures.
+    _store.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    _store.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<EmotionStats> _fetch() => _repository.fetch(_period, DateTime.now());
+
+  void _reload() {
+    setState(() {
+      _stats = _fetch();
+    });
+  }
+
+  void _changePeriod(StatsPeriod period) {
+    _period = period;
+    _reload();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _store,
-      builder: (context, _) {
-        final now = DateTime.now();
-        final stats = EmotionStats.compute(
-          _store.all,
-          today: now,
-          period: _period,
-        );
-        final periodName = _period == StatsPeriod.week
-            ? 'this week'
-            : DateLabels.monthName(now.month);
+    return PageScaffold(
+      title: 'Emotions Index',
+      topPadding: AppSpacing.lg,
+      children: [
+        PeriodSelector(period: _period, onChanged: _changePeriod),
+        const SizedBox(height: AppSpacing.lg),
+        FutureBuilder<EmotionStats>(
+          future: _stats,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) return _error();
+            final stats = snapshot.data;
+            if (stats == null) {
+              return const SizedBox(height: 320, child: LoadingView());
+            }
+            return _figures(context, stats);
+          },
+        ),
+      ],
+    );
+  }
 
-        return PageScaffold(
-          title: 'Emotions Index',
-          topPadding: AppSpacing.lg,
-          children: [
-            PeriodSelector(
-              period: _period,
-              onChanged: (period) => setState(() => _period = period),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            StatsSummaryCard(total: stats.total, streak: stats.streak),
-            const SizedBox(height: AppSpacing.lg),
-            ThemeBarsCard(
-              title: 'Your Hi Six · $periodName',
-              counts: stats.counts,
-            ),
-            if (stats.total == 0) ...[
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                'Nothing logged $periodName yet. Log an emotion to see your pattern.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.subhead.secondary(context),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppButton(
-                label: '+ Log an emotion',
-                onPressed: () => context.push(AppRoutes.logEmotion),
-              ),
-            ],
-          ],
-        );
-      },
+  Widget _error() {
+    return SizedBox(
+      height: 360,
+      child: StateMessage(
+        icon: CupertinoIcons.wifi_exclamationmark,
+        title: 'Could not load your index',
+        message: 'Check your connection and try again.',
+        actionLabel: 'Try again',
+        onAction: _reload,
+      ),
+    );
+  }
+
+  Widget _figures(BuildContext context, EmotionStats stats) {
+    final periodName = _period == StatsPeriod.week
+        ? 'this week'
+        : DateLabels.monthName(DateTime.now().month);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StatsSummaryCard(total: stats.total, streak: stats.streak),
+        const SizedBox(height: AppSpacing.lg),
+        ThemeBarsCard(title: 'Your Hi Six · $periodName', counts: stats.counts),
+        if (stats.total == 0) ...[
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            'Nothing logged $periodName yet. Log an emotion to see your pattern.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.subhead.secondary(context),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: '+ Log an emotion',
+            onPressed: () => context.push(AppRoutes.logEmotion),
+          ),
+        ],
+      ],
     );
   }
 }

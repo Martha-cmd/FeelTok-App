@@ -36,6 +36,11 @@ abstract final class DateLabels {
     'Sun',
   ];
 
+  /// The date as the database stores it, for example 2026-12-08.
+  static String isoDate(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
   static DateTime dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 

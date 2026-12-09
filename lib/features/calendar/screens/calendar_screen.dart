@@ -7,6 +7,7 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../core/utils/date_labels.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_icon_button.dart';
+import '../../../widgets/load_gate.dart';
 import '../../../widgets/screen_header.dart';
 import '../data/emotion_log_store.dart';
 import '../domain/calendar_month.dart';
@@ -51,9 +52,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ],
             ),
             Expanded(
-              child: ListenableBuilder(
-                listenable: _store,
-                builder: (_, _) => _content(),
+              child: LoadGate(
+                load: _store.load,
+                hasData: () => _store.isLoaded,
+                errorTitle: 'Could not load your calendar',
+                builder: (_) => ListenableBuilder(
+                  listenable: _store,
+                  builder: (_, _) => _content(),
+                ),
               ),
             ),
           ],

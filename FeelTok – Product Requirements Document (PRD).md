@@ -128,7 +128,7 @@ There are three kinds of visitor. Access is enforced in the database with Row Le
 | Groups and messages | Members of that group only | Members add messages; the creator manages the group |
 | Admin views | Super Admin only | Super Admin only |
 
-There is no public sign-up. Until invite-a-friend (FA-13) is built, invite codes are created by the Super Admin or seeded in the database.
+There is no public sign-up. Invite codes come from two places: the Super Admin or the database seed, and members themselves (D19, FA-13). A member holds one code at a time and it works once.
 
 **Example personas for demo data (made up)**
 
@@ -283,7 +283,7 @@ As the Super Admin, I want a panel listing users and their activity so that I ca
 | Profile and edit profile | FA-3 | Should |
 | Settings: notification settings, theme, log out confirmation, delete account | FA-3 | Could (log out and delete account are Should) |
 | Notifications list | FA-12 (future) | Could; build the screen with sample data only |
-| Invite a friend | FA-13 (future) | Could |
+| Invite a friend | FA-13 (brought forward, D19) | Could |
 
 ## 8. Future backlog and out of scope
 
@@ -292,7 +292,7 @@ Four items from the customer's brief stay in the Product Backlog under a Future 
 | Key | Item | Priority | Why it is deferred | Interim approach |
 | --- | --- | --- | --- | --- |
 | FA-12 | Push notifications | Could | Needs Firebase Cloud Messaging and device tokens; not needed to prove the core flow | Build the notifications screen with sample data only |
-| FA-13 | Invite-a-friend | Could | The invite-only gate (FA-1) matters more than user-generated codes | Super Admin creates codes, or they are seeded in the database |
+| FA-13 | Invite-a-friend | Could | The invite-only gate (FA-1) matters more than user-generated codes | Brought forward on 9 Dec (D19): each member has one single-use code from the Invite Friends screen. The Super Admin can still create codes |
 | FA-14 | Integration with crowdfunding platforms | Won't | External integration with no value in the demo | None |
 | FA-15 | Platforms to spread smiles | Won't | Out of the release scope | None |
 
@@ -355,7 +355,7 @@ Spacing steps proposed for code: 4, 8, 12, 16, 24, 32. Radii: 8 (cards), 20 (inp
 | Groups | Group list, create group, group chat, group info, edit group, delete-group confirmation, empty state | FA-10 |
 | Settings | Settings with profile card, edit profile, my posts, notification settings, themes (System, Light, Dark), log out confirmation, delete account confirmation | FA-3, FA-4 |
 | Notifications | Notifications list and empty state (sample data only) | FA-12 |
-| Invite | Invite Friends with a sample code (screen only, D17) | FA-13 |
+| Invite | Invite Friends shows the member's own single-use code (D19) | FA-13 |
 | Admin (web) | Admin login, users list, user detail | FA-11, still to be wireframed |
 
 The bottom bar has four tabs: Feed (home), Calendar, Groups, Settings. Do not add other tabs.
@@ -629,12 +629,14 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D9 | Who builds the log-emotion screen? | Person C, under FA-6 |
 | D10 | Registration fields and sign-in identifier | Settled 4 Dec: Figma fields (username, email, password, confirm password) plus a story field; sign in with email only |
 | D11 | State management | Settled 4 Dec for now: no state-management package; plain `ChangeNotifier` for auth state. Revisit Riverpod (D5) when the team confirms |
-| D14 | Mock backend while building UIs | Temporary, settled 4 Dec: with `DevFlags.mockBackend` on, any six-character code is accepted and sign-up, sign-in and the password screens succeed without Supabase. This is a deliberate exception to the server-side invite check (section 12) and must be switched off, and the Supabase pieces built, before FA-1 and FA-3 can be marked Done |
+| D14 | Mock backend while building UIs | Settled 8 Dec: the Supabase pieces are built. The build-time value `MOCK_BACKEND=false` uses Supabase; `true` (the default, used by tests) runs on made-up data. FA-1 and FA-3 can be marked Done only after testing with it set to `false` |
 | D15 | Tab bar order and fourth tab | Settled 4 Dec: Feed, Calendar, Groups, Settings (Figma order). The Settings tab holds the profile card |
 | D16 | Dark theme | Settled 4 Dec: colours come from a light and a dark palette; the choice is held in memory only, so it resets when the app closes. Remembering it needs the `shared_preferences` package, to be agreed first |
-| D17 | Figma extras not in the data model | Settled 4 Dec: the Invite Friends screen is built with a sample code (screen only, FA-13 stays future; Share copies the invite message because real sharing needs a package). Feed cards use the six Hi Six themes, not the Figma moods. Photos on posts and "Share with" are not built. The heart on a post is a screen-only like (D3) |
+| D17 | Figma extras not in the data model | Settled 4 Dec: the Invite Friends screen was first built with a sample code (replaced by real codes in D19; Share copies the invite message because real sharing needs a package). Feed cards use the six Hi Six themes, not the Figma moods. Photos on posts and "Share with" are not built. The heart on a post is a screen-only like (D3) |
 | D12 | Folder layout | Settled 4 Dec: the layout in section 13 (`core/styles`, `core/routes`, `screens/` and `widget/` per feature) replaces the earlier proposal |
 | D13 | Apple HIG over Figma | Settled 4 Dec: Apple's iOS type scale and 44-point touch targets apply even where Figma differs. This adds Semibold and Bold weights to Geist and text labels to the tab bar |
+| D18 | How the data model is used | 8 Dec: the feed reads a `feed_items` view (posts and curated stories) in pages of 20. Groups are created and edited through the `create_group` and `update_group` functions. Likes stay on the phone and unread group counts are not tracked, because neither is in the data model. If a group creator deletes their account, the group stays but nobody can edit or delete it from the app |
+| D19 | Member invite codes (FA-13 brought forward) | Settled 9 Dec: each member has one invite code at a time, created by the `my_invite_code()` function the first time they open Invite Friends. It works once and expires after 7 days. When it is used or has expired, opening the screen creates a new one. The code is linked to its creator in `invite_codes.created_by`. Members cannot read the `invite_codes` table. Push notifications and the other future items are unchanged |
 
 ## 17. Build order and instructions for Claude Code
 

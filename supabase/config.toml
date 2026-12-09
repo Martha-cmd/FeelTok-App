@@ -1,0 +1,13 @@
+project_id = "feeltok"
+
+[auth]
+# FeelTok is invite-only: accounts are created by the register function.
+enable_signup = false
+
+# These functions check the caller themselves. register is used before anyone
+# is signed in, and delete-account reads the user from the access token.
+[functions.register]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

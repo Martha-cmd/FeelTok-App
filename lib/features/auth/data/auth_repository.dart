@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/dev_flags.dart';
 import '../../../core/error/app_exception.dart';
@@ -63,7 +64,12 @@ class AuthRepository {
     if (DevFlags.mockBackend) return DevFlags.simulateNetwork();
 
     try {
-      await _auth.resetPasswordForEmail(email.trim());
+      // The emailed link brings the person back to the app to choose a new
+      // password. Both addresses must be allowed in the Supabase dashboard.
+      await _auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: kIsWeb ? Uri.base.origin : 'feeltok://reset-password',
+      );
     } catch (error) {
       throw AppException.from(error);
     }
@@ -99,7 +105,8 @@ class AuthRepository {
 
     try {
       await SupabaseService.client.functions.invoke('delete-account');
-      await _auth.signOut();
+      // The account is gone, so only this phone's session needs removing.
+      await _auth.signOut(scope: SignOutScope.local);
     } catch (error) {
       throw AppException.from(error);
     }

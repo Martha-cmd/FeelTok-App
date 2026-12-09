@@ -10,6 +10,17 @@ class EmotionLog {
     this.note = '',
   });
 
+  /// A row of the `emotion_logs` table.
+  factory EmotionLog.fromRow(Map<String, dynamic> row) {
+    return EmotionLog(
+      id: row['id'] as String,
+      date: DateTime.parse(row['log_date'] as String),
+      theme: HiSixTheme.values.byName(row['theme'] as String),
+      note: row['note'] as String,
+      createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
+    );
+  }
+
   final String id;
 
   /// The day the emotion belongs to, with no time of day.

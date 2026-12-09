@@ -1,0 +1,57 @@
+import 'package:feeltok/core/constants/hi_six_theme.dart';
+import 'package:feeltok/core/utils/date_labels.dart';
+import 'package:feeltok/features/calendar/data/emotion_log.dart';
+import 'package:feeltok/features/groups/data/group.dart';
+import 'package:feeltok/features/groups/data/person.dart';
+import 'package:feeltok/features/posts/data/post.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const created = '2026-12-08T09:30:00+00:00';
+
+  test('a feed row becomes a post, mine when I wrote it', () {
+    final post = Post.fromRow({
+      'id': '1',
+      'author_id': 'me',
+      'author_name': 'Amara',
+      'theme': 'thankYou',
+      'title': null,
+      'body': 'Thank you',
+      'created_at': created,
+    }, myId: 'me');
+
+    expect(post.theme, HiSixTheme.thankYou);
+    expect(post.isMine, isTrue);
+    expect(post.isCurated, isFalse);
+  });
+
+  test('an emotion log row keeps its calendar day', () {
+    final log = EmotionLog.fromRow({
+      'id': '1',
+      'log_date': '2026-12-08',
+      'theme': 'love',
+      'note': '',
+      'created_at': created,
+    });
+
+    expect(log.date, DateTime(2026, 12, 8));
+    expect(DateLabels.isoDate(log.date), '2026-12-08');
+  });
+
+  test('a message takes its sender name from the group', () {
+    const group = Group(
+      id: 'g',
+      name: 'Family',
+      members: [Person(id: 'a', name: 'Ada')],
+    );
+    GroupMessage from(String sender) => GroupMessage.fromRow(
+      {'id': '1', 'sender_id': sender, 'body': 'Hi', 'created_at': created},
+      group: group,
+      myId: 'me',
+    );
+
+    expect(from('a').senderName, 'Ada');
+    expect(from('me').isMine, isTrue);
+    expect(from('gone').senderName, 'Former member');
+  });
+}

@@ -13,4 +13,7 @@ abstract final class SupabaseService {
   }
 
   static SupabaseClient get client => Supabase.instance.client;
+
+  /// The signed-in person's id. Only call this on screens behind sign-in.
+  static String get userId => client.auth.currentUser!.id;
 }

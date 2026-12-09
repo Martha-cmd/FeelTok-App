@@ -14,6 +14,19 @@ class Post {
     this.likedByMe = false,
   });
 
+  /// A row of the `feed_items` view.
+  factory Post.fromRow(Map<String, dynamic> row, {required String myId}) {
+    return Post(
+      id: row['id'] as String,
+      authorName: row['author_name'] as String,
+      theme: HiSixTheme.values.byName(row['theme'] as String),
+      body: row['body'] as String,
+      title: row['title'] as String?,
+      createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
+      isMine: row['author_id'] == myId,
+    );
+  }
+
   final String id;
   final String authorName;
   final HiSixTheme theme;

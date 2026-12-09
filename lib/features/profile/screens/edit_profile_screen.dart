@@ -5,6 +5,7 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../../widgets/page_scaffold.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../../auth/domain/validators.dart';
 import '../data/profile_store.dart';
 
@@ -21,6 +22,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _username;
   late final TextEditingController _story;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -36,10 +38,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    _profile.update(displayName: _username.text, story: _story.text);
-    context.pop();
+    setState(() => _isSaving = true);
+    final saved = await runWithAlert(
+      context,
+      () => _profile.save(displayName: _username.text, story: _story.text),
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) context.pop();
   }
 
   @override
@@ -74,7 +82,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        AppButton(label: 'Save', onPressed: _save),
+        AppButton(label: 'Save', isLoading: _isSaving, onPressed: _save),
       ],
     );
   }

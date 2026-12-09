@@ -8,6 +8,7 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../../widgets/hi_six_picker.dart';
 import '../../../widgets/page_scaffold.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../data/post_store.dart';
 
 /// Lets a person post under one Hi Six theme.
@@ -26,6 +27,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   HiSixTheme? _theme;
   bool _themeMissing = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -42,13 +44,19 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     return null;
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final isValid = _formKey.currentState!.validate();
     setState(() => _themeMissing = _theme == null);
     if (!isValid || _theme == null) return;
 
-    PostStore.instance.add(theme: _theme!, body: _message.text);
-    context.pop();
+    setState(() => _isSaving = true);
+    final saved = await runWithAlert(
+      context,
+      () => PostStore.instance.add(theme: _theme!, body: _message.text),
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) context.pop();
   }
 
   @override
@@ -85,7 +93,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        AppButton(label: 'Create post', onPressed: _submit),
+        AppButton(
+          label: 'Create post',
+          isLoading: _isSaving,
+          onPressed: _submit,
+        ),
       ],
     );
   }

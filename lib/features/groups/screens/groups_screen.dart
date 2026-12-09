@@ -45,6 +45,15 @@ class _GroupsScreenState extends State<GroupsScreen> {
     }
   }
 
+  /// Pull to refresh keeps the list on screen while it reloads.
+  Future<void> _refresh() async {
+    try {
+      await _store.load();
+    } catch (_) {
+      if (mounted) setState(() => _hasError = true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
@@ -87,32 +96,45 @@ class _GroupsScreenState extends State<GroupsScreen> {
       listenable: _store,
       builder: (context, _) {
         final groups = _store.groups;
-        if (groups.isEmpty) {
-          return StateMessage(
-            icon: CupertinoIcons.person_2,
-            title: 'No groups yet',
-            message: 'Create a group to chat with the people you care about.',
-            actionLabel: 'Create a group',
-            onAction: () => context.push(AppRoutes.newGroup),
-          );
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.sm,
-            AppSpacing.xl,
-            AppSizes.tabBarClearance + AppSpacing.xl,
+        return CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
           ),
-          itemCount: groups.length,
-          itemBuilder: (_, index) {
-            final group = groups[index];
-            return GroupTile(
-              group: group,
-              lastMessage: _store.lastMessage(group.id),
-              onTap: () => context.push(AppRoutes.groupChatPath(group.id)),
-            );
-          },
+          slivers: [
+            CupertinoSliverRefreshControl(onRefresh: _refresh),
+            if (groups.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: StateMessage(
+                  icon: CupertinoIcons.person_2,
+                  title: 'No groups yet',
+                  message:
+                      'Create a group to chat with the people you care about.',
+                  actionLabel: 'Create a group',
+                  onAction: () => context.push(AppRoutes.newGroup),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.sm,
+                AppSpacing.xl,
+                AppSizes.tabBarClearance + AppSpacing.xl,
+              ),
+              sliver: SliverList.builder(
+                itemCount: groups.length,
+                itemBuilder: (_, index) {
+                  final group = groups[index];
+                  return GroupTile(
+                    group: group,
+                    lastMessage: _store.lastMessage(group.id),
+                    onTap: () =>
+                        context.push(AppRoutes.groupChatPath(group.id)),
+                  );
+                },
+              ),
+            ),
+          ],
         );
       },
     );

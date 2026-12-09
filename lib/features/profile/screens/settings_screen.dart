@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
-import '../../../widgets/app_alert.dart';
 import '../../../widgets/confirm_dialog.dart';
+import '../../../widgets/load_gate.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../../../widgets/screen_header.dart';
 import '../../../widgets/settings_section.dart';
 import '../../auth/data/auth_repository.dart';
@@ -25,7 +25,8 @@ class SettingsScreen extends StatelessWidget {
       confirmLabel: 'Log out',
     );
     if (!confirmed || !context.mounted) return;
-    await _run(context, AuthRepository().signOut);
+    // The router sends the signed-out person back to onboarding.
+    await runWithAlert(context, AuthRepository().signOut);
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
@@ -38,25 +39,7 @@ class SettingsScreen extends StatelessWidget {
       confirmLabel: 'Delete account',
     );
     if (!confirmed || !context.mounted) return;
-    await _run(context, AuthRepository().deleteAccount);
-  }
-
-  Future<void> _run(
-    BuildContext context,
-    Future<void> Function() action,
-  ) async {
-    try {
-      await action();
-      // The router sends the signed-out person back to onboarding.
-    } on AppException catch (error) {
-      if (context.mounted) {
-        await showAppAlert(
-          context,
-          title: 'Something went wrong',
-          message: error.message,
-        );
-      }
-    }
+    await runWithAlert(context, AuthRepository().deleteAccount);
   }
 
   @override
@@ -83,10 +66,16 @@ class SettingsScreen extends StatelessWidget {
                   builder: (context, _) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ProfileCard(
-                        name: profile.displayName,
-                        email: profile.email,
-                        onTap: () => context.push(AppRoutes.editProfile),
+                      LoadGate(
+                        load: profile.load,
+                        hasData: () => profile.isLoaded,
+                        errorTitle: 'Could not load your profile',
+                        height: 300,
+                        builder: (_) => ProfileCard(
+                          name: profile.displayName,
+                          email: profile.email,
+                          onTap: () => context.push(AppRoutes.editProfile),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       SettingsSection(

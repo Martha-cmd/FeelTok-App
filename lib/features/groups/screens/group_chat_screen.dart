@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +9,8 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
 import '../../../widgets/app_icon_button.dart';
 import '../../../widgets/app_navigation_bar.dart';
+import '../../../widgets/load_gate.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../data/group_store.dart';
 import '../widget/chat_input_bar.dart';
 import '../widget/message_bubble.dart';
@@ -24,14 +28,52 @@ class GroupChatScreen extends StatefulWidget {
 class _GroupChatScreenState extends State<GroupChatScreen> {
   final GroupStore _store = GroupStore.instance;
 
+  StreamSubscription<void>? _messages;
+  bool _isReady = false;
+  bool _isOffline = false;
+
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    _messages?.cancel();
+    super.dispose();
+  }
+
+  /// Fetches the latest members, then listens for messages.
+  Future<void> _open() async {
+    await _store.load();
+    if (!mounted) return;
+    setState(() => _isReady = true);
     _store.markRead(widget.groupId);
+    _messages = _store.watch(
+      widget.groupId,
+      onError: (_) {
+        if (mounted) setState(() => _isOffline = true);
+      },
+    );
+  }
+
+  Future<bool> _send(String text) {
+    return runWithAlert(context, () => _store.send(widget.groupId, text));
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isReady) return _chat();
+
+    // Loading and error states keep the back button.
+    return CupertinoPageScaffold(
+      backgroundColor: context.palette.background,
+      navigationBar: buildAppNavigationBar(context),
+      child: LoadGate(
+        load: _open,
+        hasData: () => _isReady,
+        errorTitle: 'Could not open this chat',
+        builder: (_) => const SizedBox.shrink(),
+      ),
+    );
+  }
+
+  Widget _chat() {
     return ListenableBuilder(
       listenable: _store,
       builder: (context, _) {
@@ -72,7 +114,15 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                               MessageBubble(message: messages[index]),
                         ),
                 ),
-                ChatInputBar(onSend: (text) => _store.send(group.id, text)),
+                if (_isOffline)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Text(
+                      'Live updates stopped. Reopen the chat to reconnect.',
+                      style: AppTextStyles.error,
+                    ),
+                  ),
+                ChatInputBar(onSend: _send),
               ],
             ),
           ),

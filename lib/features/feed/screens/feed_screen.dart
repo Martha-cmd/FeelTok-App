@@ -43,12 +43,34 @@ class _FeedScreenState extends State<FeedScreen> {
       _hasError = false;
     });
     try {
-      await _posts.load();
+      await _posts.load(theme: _theme);
     } catch (_) {
       if (mounted) setState(() => _hasError = true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// Pull to refresh keeps the list on screen while it reloads.
+  Future<void> _refresh() async {
+    try {
+      await _posts.load(theme: _theme);
+    } catch (_) {
+      if (mounted) setState(() => _hasError = true);
+    }
+  }
+
+  void _filter(HiSixTheme? theme) {
+    setState(() => _theme = theme);
+    _load();
+  }
+
+  bool _onScroll(ScrollNotification scroll) {
+    if (scroll.metrics.extentAfter < 400) {
+      // A failed next page is tried again on the next scroll.
+      _posts.loadMore().catchError((_) {});
+    }
+    return false;
   }
 
   @override
@@ -69,15 +91,12 @@ class _FeedScreenState extends State<FeedScreen> {
                 onFilterPressed: () => showThemeFilterSheet(
                   context,
                   selected: _theme,
-                  onSelected: (theme) => setState(() => _theme = theme),
+                  onSelected: _filter,
                 ),
               ),
             ),
             if (_theme != null)
-              ActiveFilterBar(
-                theme: _theme!,
-                onClear: () => setState(() => _theme = null),
-              ),
+              ActiveFilterBar(theme: _theme!, onClear: () => _filter(null)),
             Expanded(child: _body()),
           ],
         ),
@@ -102,7 +121,10 @@ class _FeedScreenState extends State<FeedScreen> {
       builder: (_, _) {
         final items = _posts.filtered(_theme);
         if (items.isEmpty) return _emptyState();
-        return _list(items);
+        return NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: _list(items),
+        );
       },
     );
   }
@@ -115,15 +137,15 @@ class _FeedScreenState extends State<FeedScreen> {
       message: isFiltered
           ? 'No ${_theme!.label} posts match. Try another theme.'
           : 'Be the first to share how you feel. Tap + to post.',
-      actionLabel: isFiltered ? 'Clear filter' : null,
-      onAction: isFiltered ? () => setState(() => _theme = null) : null,
+      actionLabel: isFiltered ? 'Clear filter' : 'Refresh',
+      onAction: isFiltered ? () => _filter(null) : _load,
     );
   }
 
   Widget _list(List<Post> items) {
     return CustomScrollView(
       slivers: [
-        CupertinoSliverRefreshControl(onRefresh: _load),
+        CupertinoSliverRefreshControl(onRefresh: _refresh),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,

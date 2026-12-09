@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config/dev_flags.dart';
 import '../network/mock_session.dart';
+import '../network/session_data.dart';
 import '../network/supabase_service.dart';
 
 /// What the router needs to know about the signed-in state.
@@ -36,6 +38,16 @@ class AuthStateNotifier extends ChangeNotifier implements RouterAuth {
 
   void _onChange(AuthState state) {
     _isSignedIn = state.session != null;
+
+    if (!DevFlags.mockBackend) {
+      if (state.event == AuthChangeEvent.signedOut) {
+        SessionData.clear();
+      } else if (state.session != null &&
+          (state.event == AuthChangeEvent.initialSession ||
+              state.event == AuthChangeEvent.signedIn)) {
+        SessionData.start();
+      }
+    }
 
     if (state.event == AuthChangeEvent.passwordRecovery) {
       _isRecovering = true;

@@ -9,7 +9,8 @@ import '../../../core/styles/app_text_styles.dart';
 class ChatInputBar extends StatefulWidget {
   const ChatInputBar({super.key, required this.onSend});
 
-  final ValueChanged<String> onSend;
+  /// Returns true when the message was sent.
+  final Future<bool> Function(String text) onSend;
 
   @override
   State<ChatInputBar> createState() => _ChatInputBarState();
@@ -17,6 +18,7 @@ class ChatInputBar extends StatefulWidget {
 
 class _ChatInputBarState extends State<ChatInputBar> {
   final TextEditingController _controller = TextEditingController();
+  bool _isSending = false;
 
   @override
   void dispose() {
@@ -24,11 +26,14 @@ class _ChatInputBarState extends State<ChatInputBar> {
     super.dispose();
   }
 
-  void _send() {
+  /// The text stays in the box if sending fails, so it can be tried again.
+  Future<void> _send() async {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    widget.onSend(text);
-    _controller.clear();
+    if (text.isEmpty || _isSending) return;
+    _isSending = true;
+    final sent = await widget.onSend(text);
+    _isSending = false;
+    if (sent && mounted) _controller.clear();
   }
 
   @override

@@ -6,8 +6,11 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
+import '../../../widgets/load_gate.dart';
 import '../../../widgets/page_scaffold.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../data/group_store.dart';
+import '../data/person.dart';
 import '../widget/member_picker_row.dart';
 
 /// Creates a group, or edits one when [groupId] is given.
@@ -28,7 +31,10 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
   late final TextEditingController _name;
   late final Set<String> _selected;
 
+  /// Everyone who can be added. Null until loaded.
+  List<Person>? _people;
   bool _membersMissing = false;
+  bool _isSaving = false;
 
   bool get _isEditing => widget.groupId != null;
 
@@ -37,7 +43,7 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
     super.initState();
     final existing = _isEditing ? _store.groupById(widget.groupId!) : null;
     _name = TextEditingController(text: existing?.name ?? '');
-    _selected = {...?existing?.memberNames};
+    _selected = {...?existing?.members.map((person) => person.id)};
   }
 
   @override
@@ -55,25 +61,49 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
     return null;
   }
 
-  void _toggle(String name) {
+  Future<void> _loadPeople() async {
+    _people = await _store.people();
+  }
+
+  void _toggle(String id) {
     setState(() {
-      _selected.contains(name) ? _selected.remove(name) : _selected.add(name);
+      _selected.contains(id) ? _selected.remove(id) : _selected.add(id);
       _membersMissing = false;
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
     final isValid = _formKey.currentState!.validate();
     setState(() => _membersMissing = _selected.isEmpty);
-    if (!isValid || _selected.isEmpty) return;
+    final people = _people;
+    if (!isValid || _selected.isEmpty || people == null) return;
 
-    final members = _selected.toList();
-    if (_isEditing) {
-      _store.update(widget.groupId!, name: _name.text, members: members);
+    final members = [
+      for (final person in people)
+        if (_selected.contains(person.id)) person,
+    ];
+    String? newId;
+
+    setState(() => _isSaving = true);
+    final saved = await runWithAlert(context, () async {
+      if (_isEditing) {
+        await _store.update(
+          widget.groupId!,
+          name: _name.text,
+          members: members,
+        );
+      } else {
+        newId = await _store.create(name: _name.text, members: members);
+      }
+    });
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!saved) return;
+
+    if (newId == null) {
       context.pop();
     } else {
-      final id = _store.create(name: _name.text, members: members);
-      context.pushReplacement(AppRoutes.groupChatPath(id));
+      context.pushReplacement(AppRoutes.groupChatPath(newId!));
     }
   }
 
@@ -96,12 +126,22 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
         const SizedBox(height: AppSpacing.xl),
         Text('Add members', style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.sm),
-        for (final name in sampleContacts)
-          MemberPickerRow(
-            name: name,
-            isSelected: _selected.contains(name),
-            onTap: () => _toggle(name),
+        LoadGate(
+          load: _loadPeople,
+          hasData: () => _people != null,
+          errorTitle: 'Could not load people',
+          height: 320,
+          builder: (_) => Column(
+            children: [
+              for (final person in _people!)
+                MemberPickerRow(
+                  name: person.name,
+                  isSelected: _selected.contains(person.id),
+                  onTap: () => _toggle(person.id),
+                ),
+            ],
           ),
+        ),
         if (_membersMissing) ...[
           const SizedBox(height: AppSpacing.sm),
           Text('Add at least one person.', style: AppTextStyles.error),
@@ -109,6 +149,7 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
         const SizedBox(height: AppSpacing.xl),
         AppButton(
           label: _isEditing ? 'Save changes' : 'Create group',
+          isLoading: _isSaving,
           onPressed: _save,
         ),
       ],

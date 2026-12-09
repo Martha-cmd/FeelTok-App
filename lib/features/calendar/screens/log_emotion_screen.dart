@@ -9,6 +9,7 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../../widgets/hi_six_picker.dart';
 import '../../../widgets/page_scaffold.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../data/emotion_log_store.dart';
 
 /// Logs how the person feels on a day. The note is optional.
@@ -29,6 +30,7 @@ class _LogEmotionScreenState extends State<LogEmotionScreen> {
 
   HiSixTheme? _theme;
   bool _themeMissing = false;
+  bool _isSaving = false;
 
   DateTime get _day => widget.day ?? DateTime.now();
 
@@ -38,13 +40,23 @@ class _LogEmotionScreenState extends State<LogEmotionScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (_theme == null) {
       setState(() => _themeMissing = true);
       return;
     }
-    EmotionLogStore.instance.add(theme: _theme!, date: _day, note: _note.text);
-    context.pop();
+    setState(() => _isSaving = true);
+    final saved = await runWithAlert(
+      context,
+      () => EmotionLogStore.instance.add(
+        theme: _theme!,
+        date: _day,
+        note: _note.text,
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) context.pop();
   }
 
   @override
@@ -82,7 +94,7 @@ class _LogEmotionScreenState extends State<LogEmotionScreen> {
           textInputAction: TextInputAction.newline,
         ),
         const SizedBox(height: AppSpacing.xl),
-        AppButton(label: 'Save', onPressed: _save),
+        AppButton(label: 'Save', isLoading: _isSaving, onPressed: _save),
       ],
     );
   }

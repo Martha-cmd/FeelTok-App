@@ -10,6 +10,7 @@ import '../../../widgets/app_avatar.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/page_scaffold.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../../profile/data/profile_store.dart';
 import '../data/group_store.dart';
 
@@ -28,8 +29,11 @@ class GroupInfoScreen extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    GroupStore.instance.delete(groupId);
-    context.go(AppRoutes.groups);
+    final deleted = await runWithAlert(
+      context,
+      () => GroupStore.instance.delete(groupId),
+    );
+    if (deleted && context.mounted) context.go(AppRoutes.groups);
   }
 
   @override
