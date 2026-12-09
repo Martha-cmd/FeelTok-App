@@ -100,7 +100,7 @@ Keys are passed at build time and never committed.
 
 - `MOCK_BACKEND=true`, or leaving it out, runs the app on made-up data in memory with no Supabase project. Any six-character invite code is accepted and nothing is saved.
 - The onboarding screens show once per device. After that, and after logging out or deleting an account, the app opens on the sign-in screen, which has an "Enter invite code" link. To see onboarding again, clear the app's data or reinstall it.
-- The Notifications screen shows three fixed FeelTok tips and nothing else (push notifications, FA-12, are out of scope). The feed shows members' posts only.
+- The Notifications screen shows three fixed FeelTok tips and nothing else (push notifications, FA-12, are out of scope). The feed shows members' posts and FeelTok's curated stories.
 - Use only the **anon** (publishable) key in the app. The `service_role` key must never appear in Flutter code or in GitHub.
 - `.env` is git-ignored. With `MOCK_BACKEND=false` and no keys, the app shows a setup message.
 

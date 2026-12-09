@@ -21,6 +21,25 @@ void main() {
 
     expect(post.theme, HiSixTheme.thankYou);
     expect(post.isMine, isTrue);
+    expect(post.isCurated, isFalse);
+  });
+
+  test('a curated story row has a title and no author', () {
+    final story = Post.fromRow({
+      'id': '2',
+      'author_id': null,
+      'author_name': 'FeelTok',
+      'theme': 'mindfulness',
+      'title': 'Three slow breaths',
+      'body': 'Breathe in for four counts.',
+      'created_at': created,
+      'like_count': 0,
+      'liked_by_me': false,
+    }, myId: 'me');
+
+    expect(story.isCurated, isTrue);
+    expect(story.title, 'Three slow breaths');
+    expect(story.isMine, isFalse);
   });
 
   test('a feed row carries its like count and whether I liked it', () {

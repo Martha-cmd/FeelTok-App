@@ -6,18 +6,14 @@ import 'post.dart';
 
 /// Reads and writes posts in Supabase.
 class PostRepository {
-  /// Members' posts, newest first. [before] fetches the next page.
+  /// Posts and curated stories, newest first. [before] fetches the next page.
   Future<List<Post>> feed({
     required int limit,
     HiSixTheme? theme,
     DateTime? before,
   }) {
     return guard(() async {
-      // Rows without an author are FeelTok's tips, which live in Notifications.
-      var query = SupabaseService.client
-          .from('feed_items')
-          .select()
-          .not('author_id', 'is', null);
+      var query = SupabaseService.client.from('feed_items').select();
       if (theme != null) query = query.eq('theme', theme.name);
       if (before != null) {
         query = query.lt('created_at', before.toUtc().toIso8601String());

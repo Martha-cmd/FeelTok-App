@@ -16,7 +16,8 @@ import '../widget/active_filter_bar.dart';
 import '../widget/feed_header.dart';
 import '../widget/theme_filter_sheet.dart';
 
-/// The home tab: members' posts, newest first, filterable by theme.
+/// The home tab: members' posts and FeelTok's curated stories, newest first,
+/// filterable by theme.
 class FeedScreen extends StatefulWidget {
   const FeedScreen({super.key});
 
@@ -159,10 +160,12 @@ class _FeedScreenState extends State<FeedScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (_, index) => PostCard(
               post: items[index],
-              onLike: () => runWithAlert(
-                context,
-                () => _posts.toggleLike(items[index].id),
-              ),
+              onLike: items[index].isCurated
+                  ? null
+                  : () => runWithAlert(
+                      context,
+                      () => _posts.toggleLike(items[index].id),
+                    ),
             ),
           ),
         ),

@@ -8,8 +8,9 @@ import '../core/utils/date_labels.dart';
 import '../features/posts/data/post.dart';
 import 'app_avatar.dart';
 
-/// One post in a list. Shows a heart, and a delete button
-/// when [onDelete] is given.
+/// One post or curated story in a list. A post shows its author. A curated
+/// story shows FeelTok as the source, with its title and no author. A heart
+/// shows when [onLike] is given, and a delete button when [onDelete] is.
 class PostCard extends StatelessWidget {
   const PostCard({super.key, required this.post, this.onLike, this.onDelete});
 
@@ -20,7 +21,9 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final kind = '${post.theme.label} post';
+    final kind = post.isCurated
+        ? 'Curated story · ${post.theme.label}'
+        : '${post.theme.label} post';
 
     return Container(
       width: double.infinity,
@@ -34,13 +37,19 @@ class PostCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppAvatar(name: post.authorName, size: 36),
+              if (post.isCurated)
+                const _FeelTokBadge()
+              else
+                AppAvatar(name: post.authorName, size: 36),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(post.authorName, style: AppTextStyles.label),
+                    Text(
+                      post.isCurated ? 'FeelTok' : post.authorName,
+                      style: AppTextStyles.label,
+                    ),
                     Text(kind, style: AppTextStyles.caption.secondary(context)),
                   ],
                 ),
@@ -52,6 +61,10 @@ class PostCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          if (post.title != null) ...[
+            Text(post.title!, style: AppTextStyles.headline),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           Text(post.body, style: AppTextStyles.body),
           const SizedBox(height: AppSpacing.xs),
           Row(
@@ -141,6 +154,28 @@ class PostCard extends StatelessWidget {
         minimumSize: const Size(44, 44),
         onPressed: onPressed,
         child: Icon(icon, size: 22, color: context.palette.label),
+      ),
+    );
+  }
+}
+
+/// The round mark that stands in for an author on curated stories.
+class _FeelTokBadge extends StatelessWidget {
+  const _FeelTokBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: const BoxDecoration(
+        color: AppColors.green,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        CupertinoIcons.sparkles,
+        size: 20,
+        color: AppColors.onAccent,
       ),
     );
   }

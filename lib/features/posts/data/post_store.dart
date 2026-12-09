@@ -183,6 +183,15 @@ class PostStore extends ChangeNotifier {
         likeCount: 2,
       ),
       Post(
+        id: 'c1',
+        authorName: 'FeelTok',
+        theme: HiSixTheme.mindfulness,
+        title: 'Three slow breaths',
+        body:
+            'Before you reply to a hard message, breathe in for four counts and out for six. Do it three times. The reply you write after will be kinder.',
+        createdAt: now.subtract(const Duration(hours: 9)),
+      ),
+      Post(
         id: 'p3',
         authorName: 'Mrs Okafor',
         theme: HiSixTheme.love,
@@ -206,6 +215,24 @@ class PostStore extends ChangeNotifier {
         body: 'Thank you to my mentor for believing in me before I did.',
         createdAt: now.subtract(const Duration(days: 3)),
         likeCount: 6,
+      ),
+      Post(
+        id: 'c2',
+        authorName: 'FeelTok',
+        theme: HiSixTheme.thankYou,
+        title: 'Say the name',
+        body:
+            'A thank you lands better when you say who it is for and what they did. Try it once today.',
+        createdAt: now.subtract(const Duration(days: 3)),
+      ),
+      Post(
+        id: 'c3',
+        authorName: 'FeelTok',
+        theme: HiSixTheme.apology,
+        title: 'An apology without a but',
+        body:
+            'Say what happened and how you will do better. Leave out the explanation until they ask for it.',
+        createdAt: now.subtract(const Duration(days: 4)),
       ),
     ];
   }
