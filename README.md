@@ -4,7 +4,7 @@
 
 FeelTok is an invite-only mobile and web app that helps people reconnect and strengthen their relationships by expressing six emotions. It is built for SWE6301 Agile Programming (Assignment 2) as a group project by three students.
 
-- **Status:** Draft 1, Sprint 2 (30 Nov to 8 Dec 2026). Submission 10 Dec. Demo and viva 19 Dec.
+- **Status:** Draft 1, Sprint 2 (30 Nov to 8 Dec 2026). Submission 15 Dec. Demo and viva 19 Dec.
 - **Full requirements:** [FeelTok – Product Requirements Document (PRD).md](<FeelTok – Product Requirements Document (PRD).md>)
 
 ## Project vision
@@ -27,19 +27,19 @@ A Super Admin monitors users and their activity.
 
 ## Feature status
 
-No story is marked Done yet. The screens are connected to Supabase in code (database, access rules and server functions are in `supabase/`), but they still need to be deployed to the shared project and tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
+No story is marked Done yet. The screens are connected to Supabase in code (database, access rules and server functions are in `supabase/`), and are deployed to the shared project, but still need to be tested end to end. A story is only marked Done when it meets the Definition of Done in the PRD (section 14).
 
 | Key   | Story                                 | Priority | Status      |
 | ----- | ------------------------------------- | -------- | ----------- |
-| FA-1  | Invite-only code verification         | Must     | In progress (connected, to be deployed and tested) |
-| FA-3  | Story-based registration and login    | Must     | In progress (connected, to be deployed and tested) |
-| FA-4  | Create Hi Six post                    | Must     | In progress (connected, to be deployed and tested) |
-| FA-5  | Feed and emotion filters              | Must     | In progress (connected, to be deployed and tested) |
-| FA-13 | Invite-a-friend (one single-use code per member) | Could | In progress (connected, needs the new migration pushed and tested) |
+| FA-1  | Invite-only code verification         | Must     | In progress (connected to the live project, being tested) |
+| FA-3  | Story-based registration and login    | Must     | In progress (connected to the live project, being tested) |
+| FA-4  | Create Hi Six post                    | Must     | In progress (connected to the live project, being tested) |
+| FA-5  | Feed and emotion filters              | Must     | In progress (connected to the live project, being tested) |
+| FA-13 | Invite-a-friend (one single-use code per member) | Could | In progress (connected to the live project, being tested) |
 | FA-11 | Super Admin panel                     | Must     | Not started (database rules only, no admin screens) |
-| FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (connected, to be deployed and tested) |
-| FA-9  | Emotions Index Dashboard              | Should   | In progress (connected, to be deployed and tested) |
-| FA-10 | Groups and real-time chat             | Should   | In progress (connected with real-time chat, to be deployed and tested) |
+| FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (connected to the live project, being tested) |
+| FA-9  | Emotions Index Dashboard              | Should   | In progress (connected to the live project, being tested) |
+| FA-10 | Groups and real-time chat             | Should   | In progress (connected with real-time chat, being tested with two accounts) |
 
 **Out of scope for this release:** push notifications (FA-12), crowdfunding integration (FA-14), platforms to spread smiles (FA-15), direct one-to-one messages, social login and in-app payments.
 

@@ -6,7 +6,7 @@ As of Dec 4, 2026 · SWE6301 Agile Programming · Group project (Assignment 2)
 
 This PRD defines what to build for FeelTok: a Flutter and Supabase mobile app plus a Super Admin panel, delivered for SWE6301 Assignment 2. Read it together with `CLAUDE.md` before writing any code, and build one user story at a time.
 
-- **Status:** Draft 1, 4 Dec 2026. Sprint 2 runs 30 Nov to 8 Dec. Submission is 10 Dec (it may move to about 13 Dec). Demo and viva are on 19 Dec.
+- **Status:** Draft 1, 4 Dec 2026. Sprint 2 runs 30 Nov to 8 Dec. Submission is 15 Dec (confirmed 9 Dec; it was 10 Dec). Demo and viva are on 19 Dec.
 - **Who builds:** a group of three students (Person A, Person B, Person C). Every story has one owner (section 7). Work only on the story you are asked to build.
 - **Source of truth:** story wording and acceptance criteria in section 7 match Jira (FA-1 to FA-11). If Jira, a teammate or the lecturer disagrees with this PRD, the newer decision wins. Flag the conflict in the pull request.
 - **People must understand the code.** Each student is examined in a viva on their own contribution, and Generative AI use is allowed only when it is fact-checked and acknowledged. Explain what you generate, keep changes small, and prefer simple code over clever code.
@@ -60,7 +60,7 @@ The goal is a working, demonstrable FeelTok release by the end of Sprint 2 (8 De
 
 **Non-goals for this release**
 
-- Push notifications, invite-a-friend, crowdfunding and "platforms to spread smiles" (section 8).
+- Push notifications, crowdfunding and "platforms to spread smiles" (section 8). Invite-a-friend moved into scope on 9 Dec (D19).
 - Direct one-to-one messages. The brief only asks for group chat, and a group of two people covers the same need. Confirm with the lecturer (section 16).
 - Publishing to the App Store or Google Play.
 - Payments, ads, analytics dashboards and machine-learning features.
@@ -101,7 +101,7 @@ The work is marked as part of SWE6301 Agile Programming, so the build must produ
 | --- | --- |
 | 30 Nov to 8 Dec | Sprint 2 |
 | 5 Dec | Tutorial feedback |
-| 10 Dec | Submission per the Module Guide (may move to about 13 Dec; plan for 10 Dec) |
+| 15 Dec | Submission (confirmed 9 Dec; the Module Guide said 10 Dec) |
 | 19 Dec | Demo and viva |
 
 ## 5. Users, roles and permissions
@@ -122,9 +122,10 @@ There are three kinds of visitor. Access is enforced in the database with Row Le
 | Own profile | The owner; Super Admin | The owner |
 | Other users' public profile (name, story) | Any signed-in user | No one |
 | Posts | Any signed-in user | The author creates and deletes their own |
+| Post likes | Any signed-in user (counts only in the app) | Each person adds and removes their own like (D23) |
 | Curated stories | Any signed-in user | Super Admin only |
-| Emotion logs (calendar and index data) | The owner; Super Admin (counts and recent activity) | The owner |
-| Invite codes | Server functions only | Server functions and the Super Admin |
+| Emotion logs (calendar and index data) | The owner; Super Admin (counts and recent activity) | The owner adds them and may delete one for 5 hours after logging it (D25); no edits |
+| Invite codes | Server functions only | Server functions and the Super Admin; each member gets their own single-use code through a function (D19) |
 | Groups and messages | Members of that group only | Members add messages; the creator manages the group |
 | Admin views | Super Admin only | Super Admin only |
 
@@ -174,7 +175,7 @@ Decision D1 (section 16), settled 9 Dec: posting a Hi Six post also logs that em
 
 1. The admin signs in to the web panel. A normal user who tries is refused.
 2. The admin sees all users with registration date and status, opens a user and sees recent activity.
-3. The admin can add curated stories and create invite codes (until FA-13 exists).
+3. The admin can add curated stories and create invite codes.
 
 The home navigation has four tabs: Feed, Calendar, Groups and Settings (D15), with a floating bar and a green "+" button. The "+" button opens a sheet with "Post a Hi Six" and "Log an emotion". The Settings tab holds the profile card.
 
@@ -213,7 +214,7 @@ As a new user, I want to register by writing a short story about myself so that 
 
 - **Successful registration:** Given I have a verified code, when I submit a valid username, email, password, matching confirmation and story, then my account is created and I am signed in.
 - **Invalid details:** Given I use an existing email or a weak password, when I submit, then I see a clear error and nothing is saved.
-- **Login and logout:** Given I am registered, when I log out and log in again, then I return to my home screen.
+- **Login and logout:** Given I am registered, when I log out and log in again, then I return to my home screen. After logging out I land on the sign-in screen, not onboarding (D20).
 - **Build notes:** Supabase Auth for email and password, and a `profiles` row holding the story. The username is saved as `profiles.display_name`. Sign-in uses email and password only (decision D10). Password rule: at least 8 characters with letters and numbers. Story: 10 to 500 characters, with a counter. Registration is reachable only with a code the server accepted, and the router sends anyone else back to the code screen. Also build forgot password and reset password so login is complete; the forgot-password message is the same whether or not the email has an account.
 - **Screens:** story-based registration, login, forgot password, reset password.
 
@@ -221,9 +222,9 @@ As a new user, I want to register by writing a short story about myself so that 
 
 As a user, I want to post under one of the six Hi Six themes so that I can express how I feel.
 
-- **Create a post:** Given I am signed in, when I pick a theme, write a message and tap Post, then my post is saved and appears in my feed.
+- **Create a post:** Given I am signed in, when I pick a theme, write a message and tap Post, then my post is saved and appears in my feed, and the same emotion is logged for today (D1).
 - **Invalid message:** Given my message is empty or too long, when I tap Post, then I see a validation message and nothing is saved.
-- **Own posts:** Given I have posted, when I open my profile, then I can see and delete my own post.
+- **Own posts:** Given I have posted, when I open my profile, then I can see and delete my own post, and see how many likes it has. Deleting a post keeps its emotion log (D25).
 - **Build notes:** one theme per post. Set a maximum length (proposed: 280 characters) and show a counter.
 - **Screens:** create post, profile with my posts.
 
@@ -233,8 +234,9 @@ As a user, I want a feed of posts that I can filter by emotion so that I see wha
 
 - **View the feed:** Given I open the feed, when it loads, then I see members' posts, newest first. Curated stories are not in the feed (D22).
 - **Filter:** Given I choose an emotion filter, when it applies, then only that emotion's items are shown.
-- **Empty feed:** Given there are no posts or none match, when I open the feed, then I see a friendly empty state.
-- **Build notes:** page the list (20 items at a time). Reactions on posts appear in the Figma feed but are not in the acceptance criteria, so build a simple reaction as a stretch only after the three scenarios pass (decision D3).
+- **Empty feed:** Given there are no posts or none match, when I open the feed, then I see a friendly empty state that asks me to post.
+- **Like a post:** Given I see a post, when I tap the heart, then my like is saved and the count updates; tapping again removes it (D23).
+- **Build notes:** page the list (20 items at a time). Likes are built and saved in the database (D3, D23).
 - **Screens:** home feed with filter, empty state.
 
 ### FA-6 US5 Happiness Calendar and Emotions Block
@@ -244,6 +246,8 @@ As a user, I want a calendar that shows the days I logged a happy emotion so tha
 - **Logged days are marked:** Given I have logged emotions on some days, when I open the calendar, then those days are marked.
 - **View a day:** Given I tap a marked day, when the day opens, then I see the emotions I logged that day in the Emotions Block.
 - **No entries yet:** Given I have not logged any emotions, when I open the calendar, then I see an empty calendar with a prompt to log an emotion.
+- **Delete a recent log:** Given I logged an emotion less than 5 hours ago, when I open that day, then I can delete it after confirming; after 5 hours the delete button is gone (D25).
+- **Colour guide:** Given I tap the info icon on the day's entries or the Emotions Index, when the sheet opens, then I see the six emotions, their meanings and their colours (D24, D25).
 - **Build notes:** month grid with previous and next month. Marked days use the colour of the day's emotion. The empty state shows the button "+ Log your first emotion", which opens the log-emotion screen.
 - **Screens:** calendar with logged days, calendar empty state, log emotion.
 
@@ -283,7 +287,7 @@ As the Super Admin, I want a panel listing users and their activity so that I ca
 | --- | --- | --- |
 | Profile and edit profile | FA-3 | Should |
 | Settings: notification settings, theme, log out confirmation, delete account | FA-3 | Could (log out and delete account are Should) |
-| Notifications list | FA-12 (future) | Could; build the screen with sample data only |
+| Notifications list | FA-12 (future) | Could; for now it shows three fixed FeelTok tips (D22) |
 | Invite a friend | FA-13 (brought forward, D19) | Could |
 
 ## 8. Future backlog and out of scope
@@ -292,7 +296,7 @@ Four items from the customer's brief stay in the Product Backlog under a Future 
 
 | Key | Item | Priority | Why it is deferred | Interim approach |
 | --- | --- | --- | --- | --- |
-| FA-12 | Push notifications | Could | Needs Firebase Cloud Messaging and device tokens; not needed to prove the core flow | Build the notifications screen with sample data only |
+| FA-12 | Push notifications | Could | Needs Firebase Cloud Messaging and device tokens; not needed to prove the core flow | The notifications screen shows three fixed FeelTok tips (D22) |
 | FA-13 | Invite-a-friend | Could | The invite-only gate (FA-1) matters more than user-generated codes | Brought forward on 9 Dec (D19): each member has one single-use code from the Invite Friends screen. The Super Admin can still create codes |
 | FA-14 | Integration with crowdfunding platforms | Won't | External integration with no value in the demo | None |
 | FA-15 | Platforms to spread smiles | Won't | Out of the release scope | None |
@@ -350,12 +354,12 @@ Spacing steps proposed for code: 4, 8, 12, 16, 24, 32. Radii: 8 (cards), 20 (inp
 | --- | --- | --- |
 | Start | Splash, three onboarding screens, enter invite code | FA-1 |
 | Auth | Story-based registration, login, forgot password, reset password | FA-3 |
-| Home | Feed with theme filter (action sheet) and green "+" button, create post, loading, empty and error states, notifications bell | FA-4, FA-5 |
-| Calendar | Logged days with Emotions Block card, day entries, empty state, log emotion | FA-6 |
+| Home | Feed with theme filter (action sheet) and green "+" button, create post, likes, loading, empty and error states, notifications bell | FA-4, FA-5 |
+| Calendar | Logged days filled with the emotion's colour, Emotions Block card (centred empty state), day entries with delete and colour guide, log emotion with a Share to feed switch, Emotions Index with a colour guide | FA-6, FA-9 |
 | Insights | Emotions Index with week and month toggle, total logged, streak, per-theme bars, opened from the Calendar screen | FA-9 |
 | Groups | Group list, create group, group chat, group info, edit group, delete-group confirmation, empty state | FA-10 |
 | Settings | Settings with profile card, edit profile, my posts, notification settings, themes (System, Light, Dark), log out confirmation, delete account confirmation | FA-3, FA-4 |
-| Notifications | Notifications list and empty state (sample data only) | FA-12 |
+| Notifications | Notifications list with three fixed FeelTok tips, and an empty state (D22) | FA-12 |
 | Invite | Invite Friends shows the member's own single-use code (D19) | FA-13 |
 | Admin (web) | Admin login, users list, user detail | FA-11, still to be wireframed |
 
@@ -392,7 +396,8 @@ FeelTok is one Flutter codebase that builds the mobile app and the web builds, t
 | State management | None yet; plain `ChangeNotifier` for auth state | Riverpod is still to be confirmed (D5, D11); keep one approach everywhere |
 | Navigation | `go_router` | Route guards for signed-out, no-invite and admin cases |
 | Admin panel | Flutter Web, second entry point `lib/main_admin.dart`, same repo | Alternative: a small React app. Decision D4 |
-| Hosting | Netlify for the web builds; APK attached to a GitHub Release | Lecturer opens a link with no sign-up |
+| Hosting | Netlify for the web builds, built from GitHub on every push; APK attached to a GitHub Release | Lecturer opens a link with no sign-up. Teammates can work in a GitHub Codespace (D21) |
+| Local storage | `shared_preferences` | Remembers that onboarding was seen (D20). Added with approval |
 | Source control | Git and GitHub, protected `main` | Section 13 |
 | Testing | `flutter_test`, widget tests, `integration_test`, Zephyr for manual and acceptance tests | Section 14 |
 | Design | Figma | Section 10 |
@@ -422,7 +427,7 @@ Use Supabase Postgres. Keep every change as a SQL migration file in `supabase/mi
 | `posts` | `id`, `author_id`, `theme` (one of the six), `body` (1 to 280 characters), `created_at` | FA-4, FA-5 |
 | `post_likes` | `post_id`, `user_id`, `created_at` (primary key on both ids; D23) | FA-5 |
 | `curated_stories` | `id`, `title`, `body`, `theme`, `published_at`, `created_by` | FA-5, FA-11 |
-| `emotion_logs` | `id`, `user_id`, `log_date`, `theme`, `note`, `post_id` (optional), `created_at` | FA-6, FA-9 |
+| `emotion_logs` | `id`, `user_id`, `log_date`, `theme`, `note`, `post_id` (optional; kept when the post is deleted), `created_at` (set by the database) | FA-6, FA-9 |
 | `groups` | `id`, `name`, `created_by`, `created_at` | FA-10 |
 | `group_members` | `group_id`, `user_id`, `joined_at` (primary key on both ids) | FA-10 |
 | `messages` | `id`, `group_id`, `sender_id`, `body`, `created_at` | FA-10 |
@@ -440,8 +445,9 @@ Use Supabase Postgres. Keep every change as a SQL migration file in `supabase/mi
 
 - `profiles`: any signed-in user reads name and story; only the owner updates their row; the Super Admin reads all.
 - `posts`: signed-in users read; authors insert and delete their own.
+- `post_likes`: signed-in users read; each person inserts and deletes only their own like (D23).
 - `curated_stories`: signed-in users read; only the Super Admin writes.
-- `emotion_logs`: the owner reads and writes their own; the Super Admin reads for the admin views.
+- `emotion_logs`: the owner reads and adds their own and may delete one for 5 hours after logging it; nobody edits a log, and the app cannot set the logging time (D25). The Super Admin reads for the admin views.
 - `groups`, `group_members`, `messages`: members only. Use a helper function `is_group_member(group_id)` marked `security definer` to avoid recursive policies.
 - `invite_codes`: no direct access from the app; only the functions above and the Super Admin.
 - Admin views: guarded by `is_super_admin()`, which checks `profiles.role` for `auth.uid()`.
@@ -455,6 +461,8 @@ $$;
 create policy "read own logs" on emotion_logs for select using (user_id = auth.uid() or public.is_super_admin());
 create policy "write own logs" on emotion_logs for insert with check (user_id = auth.uid());
 ```
+
+**Server functions.** `verify_invite_code` (visitors), `complete_registration` (the register function only), `my_invite_code` (D19), `create_post` (post and its emotion log together, D1), `create_group` and `update_group`, `emotion_counts` and `emotion_streak`. Each has an explicit grant, because this project does not grant access automatically.
 
 **Derived data.** Calculate counts per theme and the day streak in a SQL function or view, for example `emotion_counts(period)` and `emotion_streak()`, so the widgets stay simple and the logic can be tested.
 
@@ -475,6 +483,7 @@ feeltok/
     app.dart             (root widget: theme and router)
     core/
       config/            (build-time environment values)
+      storage/           (what the device remembers, such as onboarding seen)
       error/             (turns errors into plain-language messages)
       network/           (Supabase client)
       routes/            (route paths, router guards, home shell with the tab bar)
@@ -488,6 +497,9 @@ feeltok/
   integration_test/
   supabase/
     migrations/  seed.sql  functions/
+  scripts/               (Netlify build, Codespaces run and Flutter install)
+  .devcontainer/         (Codespaces setup)
+  netlify.toml           (Netlify build settings)
   docs/
     design/  evidence/sprint1/  evidence/sprint2/
 ```
@@ -588,7 +600,8 @@ As of 4 Dec, nothing is Done in Jira, so the plan has to be cut to what four wor
 | Mon 7 Dec | FA-9 data (C). FA-11 user detail (A). FA-10 groups and chat (B). Run Zephyr cycle. |
 | Tue 8 Dec | Sprint 2 review and retrospective on Reetro. Final cycle. Burndown and board screenshots. Web build on Netlify and Android APK. |
 | Wed 9 Dec | Buffer: bug fixes, README, zip, individual reports. |
-| Thu 10 Dec | Submit. Treat any extra days as buffer, not extra scope. |
+| Thu 10 to Mon 14 Dec | Extra days: test with the team and the lecturer's codes, fix bugs, finish the evidence (Zephyr, Jira, burndown), reports and zip. Use them for testing and polish, not extra scope. |
+| Tue 15 Dec | Submit. |
 | Sat 19 Dec | Demo and viva. |
 
 Stand-ups happen every day for 15 minutes and are recorded or noted by date. Sprint planning, review, retrospective and refinement evidence goes in `docs/evidence/`.
@@ -606,7 +619,7 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | Supabase free project pauses or hits limits | Medium | Medium | Wake it before demos, keep migrations and seed data in the repo |
 | Secrets committed to GitHub | Low | High | `.env` ignored, `.env.example`, only the anon key in the app, secret scanning on |
 | Merge conflicts between three developers | Medium | Medium | Feature folders, one branch per story, small pull requests |
-| Submission date changes | Medium | Low | Plan for 10 Dec; extra days are buffer |
+| Submission date changes again | Low | Low | The date is 15 Dec; treat any further change as buffer |
 | Zephyr trial ends before the evidence is exported | Medium | Medium | Export or screenshot every cycle straight after running it |
 | Personal data in a sensitive emotional app | Low | High | Made-up data only, account deletion, privacy noted in the risk log |
 
@@ -625,7 +638,7 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D3 | Are reactions on posts in scope? | Settled 9 Dec (D23): yes, a like, saved in the database |
 | D4 | Admin panel as Flutter Web or React? | Flutter Web, same repo |
 | D5 | Final Flutter confirmation from all three students | Flutter, with the team's agreement recorded |
-| D6 | Final submission date | 10 Dec until told otherwise |
+| D6 | Final submission date | Settled 9 Dec: 15 Dec |
 | D7 | Which Zephyr edition does the lecturer expect, and is she added to Jira? | Ask the lecturer |
 | D8 | Is a Theme (light and dark) setting required? | Settled 4 Dec (D16): yes. The app follows the device by default, and a Themes screen offers System, Light and Dark |
 | D9 | Who builds the log-emotion screen? | Person C, under FA-6 |
@@ -637,7 +650,7 @@ The full risk log is in `FeelTok_Risk_Log.xlsx`. These are the risks that most a
 | D17 | Figma extras not in the data model | Settled 4 Dec: the Invite Friends screen was first built with a sample code (replaced by real codes in D19; Share copies the invite message because real sharing needs a package). Feed cards use the six Hi Six themes, not the Figma moods. Photos on posts and "Share with" are not built. The heart on a post is a screen-only like (D3) |
 | D12 | Folder layout | Settled 4 Dec: the layout in section 13 (`core/styles`, `core/routes`, `screens/` and `widget/` per feature) replaces the earlier proposal |
 | D13 | Apple HIG over Figma | Settled 4 Dec: Apple's iOS type scale and 44-point touch targets apply even where Figma differs. This adds Semibold and Bold weights to Geist and text labels to the tab bar |
-| D18 | How the data model is used | 8 Dec: the feed reads a `feed_items` view (posts and curated stories) in pages of 20. Groups are created and edited through the `create_group` and `update_group` functions. Likes stay on the phone and unread group counts are not tracked, because neither is in the data model. If a group creator deletes their account, the group stays but nobody can edit or delete it from the app |
+| D18 | How the data model is used | 8 Dec (the likes part is replaced by D23 and the curated stories part by D22): the feed reads a `feed_items` view (posts and curated stories) in pages of 20. Groups are created and edited through the `create_group` and `update_group` functions. Likes stay on the phone and unread group counts are not tracked, because neither is in the data model. If a group creator deletes their account, the group stays but nobody can edit or delete it from the app |
 | D19 | Member invite codes (FA-13 brought forward) | Settled 9 Dec: each member has one invite code at a time, created by the `my_invite_code()` function the first time they open Invite Friends. It works once and expires after 7 days. When it is used or has expired, opening the screen creates a new one. The code is linked to its creator in `invite_codes.created_by`. Members cannot read the `invite_codes` table. Push notifications and the other future items are unchanged |
 | D20 | Onboarding shows once | Settled 9 Dec: the three onboarding screens show only the first time the app is opened on a device. The device remembers this with the `shared_preferences` package (added with approval). After that, and after logging out or deleting an account, a signed-out visitor opens on the sign-in screen, which links to "Enter invite code". Reaching the last onboarding page or signing in counts as seen |
 | D21 | Hosting, Codespaces and the demo label | Settled 9 Dec: the web app is hosted on Netlify, built from the GitHub repo on every push, with the Supabase URL and anon key set as Netlify environment variables. Teammates can work in a GitHub Codespace (`.devcontainer`) with the same values as Codespaces secrets, so `.env` is never shared or committed. While the app runs on made-up data it shows a red "DEMO DATA" ribbon, so it cannot be mistaken for the real backend |
