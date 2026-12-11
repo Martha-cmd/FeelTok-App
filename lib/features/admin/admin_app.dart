@@ -1,38 +1,52 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../core/styles/app_palette.dart';
-import '../../core/styles/app_text_styles.dart';
+import '../../core/config/dev_flags.dart';
+import '../../core/config/env.dart';
 import '../../core/styles/app_theme.dart';
+import 'admin_router.dart';
 
-/// The root of the Super Admin web panel (FA-11). The screens (admin login,
-/// users list and user detail) are built under FA-11 and replace the
-/// placeholder below. The server only returns admin data to a Super Admin, so
-/// every screen must also handle being refused.
-class AdminApp extends StatelessWidget {
+class AdminApp extends StatefulWidget {
   const AdminApp({super.key});
+
+  @override
+  State<AdminApp> createState() => _AdminAppState();
+}
+
+class _AdminAppState extends State<AdminApp> {
+  final AdminRouter? _navigation = Env.isConfigured && !DevFlags.mockBackend
+      ? AdminRouter()
+      : null;
+
+  @override
+  void dispose() {
+    _navigation?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final brightness =
         WidgetsBinding.instance.platformDispatcher.platformBrightness;
-
-    return CupertinoApp(
+    final theme = AppTheme.of(brightness);
+    final navigation = _navigation;
+    if (navigation == null) {
+      return CupertinoApp(
+        title: 'FeelTok Admin',
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        home: const CupertinoPageScaffold(
+          navigationBar: CupertinoNavigationBar(middle: Text('FeelTok Admin')),
+          child: Center(
+            child: Text('The admin panel requires a configured backend.'),
+          ),
+        ),
+      );
+    }
+    return CupertinoApp.router(
       title: 'FeelTok Admin',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.of(brightness),
-      home: const _Placeholder(),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: context.palette.background,
-      child: Center(child: Text('FeelTok Admin', style: AppTextStyles.title)),
+      theme: theme,
+      routerConfig: navigation.router,
     );
   }
 }
