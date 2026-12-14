@@ -2,15 +2,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/error/app_exception.dart';
-import '../../../core/styles/app_colors.dart';
 import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
+import '../../../widgets/run_with_alert.dart';
 import '../../../widgets/state_message.dart';
 import '../data/admin_repository.dart';
 import '../data/admin_user.dart';
-import '../widget/admin_stat_card.dart';
 import '../widget/admin_user_tile.dart';
+import '../widget/member_summary.dart';
 import 'access_denied_screen.dart';
 
 class AdminUsersScreen extends StatefulWidget {
@@ -40,26 +40,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     super.dispose();
   }
 
-  void _refresh() => setState(() => _users = widget.repository.users());
-
-  Future<void> _signOut() async {
-    try {
-      await widget.onSignOut();
-    } catch (error) {
-      if (!mounted) return;
-      await showCupertinoDialog<void>(
-        context: context,
-        builder: (context) => CupertinoAlertDialog(
-          content: Text(AppException.from(error).message),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
-    }
+  void _refresh() {
+    setState(() {
+      _users = widget.repository.users();
+    });
   }
 
   @override
@@ -85,7 +69,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           ),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
-            onPressed: _signOut,
+            onPressed: () => runWithAlert(context, widget.onSignOut),
             child: Text(
               'Sign out',
               style: AppTextStyles.label.copyWith(color: context.palette.label),
@@ -140,7 +124,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               style: AppTextStyles.subhead.secondary(context),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _summary(users),
+            MemberSummary(users: users),
             const SizedBox(height: AppSpacing.xl),
             CupertinoSearchTextField(
               controller: _search,
@@ -179,51 +163,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  /// Totals across all members. The labels avoid the bare words "Active" and
-  /// "Suspended" so they are never confused with a member's status badge.
-  Widget _summary(List<AdminUser> users) {
-    final active = users.where((user) => user.status == 'active').length;
-    final suspended = users.where((user) => user.status == 'suspended').length;
-    final posts = users.fold<int>(0, (sum, user) => sum + user.postCount);
-    final logs = users.fold<int>(0, (sum, user) => sum + user.logCount);
-
-    return Wrap(
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.md,
-      children: [
-        AdminStatCard(
-          icon: CupertinoIcons.person_2,
-          value: '${users.length}',
-          label: 'Members',
-        ),
-        AdminStatCard(
-          icon: CupertinoIcons.checkmark_seal,
-          value: '$active',
-          label: 'Active members',
-          accent: const Color(0xFFA8DDF7),
-        ),
-        AdminStatCard(
-          icon: CupertinoIcons.pause_circle,
-          value: '$suspended',
-          label: 'Suspended members',
-          accent: const Color(0xFFFFB366),
-        ),
-        AdminStatCard(
-          icon: CupertinoIcons.square_pencil,
-          value: '$posts',
-          label: 'Posts',
-          accent: AppColors.yellow,
-        ),
-        AdminStatCard(
-          icon: CupertinoIcons.smiley,
-          value: '$logs',
-          label: 'Emotion logs',
-          accent: const Color(0xFFC3B1F0),
-        ),
-      ],
     );
   }
 }

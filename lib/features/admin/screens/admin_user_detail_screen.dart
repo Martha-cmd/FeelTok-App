@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../../core/error/app_exception.dart';
-import '../../../core/styles/app_colors.dart';
+import '../../../core/constants/hi_six_theme.dart';
 import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
+import '../../../core/styles/theme_colors.dart';
 import '../../../core/utils/date_labels.dart';
-import '../../../widgets/app_avatar.dart';
 import '../../../widgets/outlined_card.dart';
 import '../../../widgets/state_message.dart';
 import '../data/admin_activity.dart';
@@ -14,7 +14,7 @@ import '../data/admin_repository.dart';
 import '../data/admin_user.dart';
 import '../widget/activity_tile.dart';
 import '../widget/admin_stat_card.dart';
-import '../widget/status_badge.dart';
+import '../widget/profile_header.dart';
 import 'access_denied_screen.dart';
 
 class AdminUserDetailScreen extends StatefulWidget {
@@ -50,6 +50,12 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
     return (user: user, activity: activity);
   }
 
+  void _retry() {
+    setState(() {
+      _details = _load();
+    });
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future: _details,
@@ -79,7 +85,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
         title: 'Could not load this member',
         message: AppException.from(snapshot.error!).message,
         actionLabel: 'Try again',
-        onAction: () => setState(() => _details = _load()),
+        onAction: _retry,
       );
     }
     final user = snapshot.data!.user;
@@ -99,7 +105,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: [
-            _profileHeader(user),
+            ProfileHeader(user: user),
             const SizedBox(height: AppSpacing.xl),
             Wrap(
               spacing: AppSpacing.md,
@@ -109,13 +115,13 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                   icon: CupertinoIcons.square_pencil,
                   value: '${user.postCount}',
                   label: 'Posts',
-                  accent: AppColors.yellow,
+                  accent: HiSixTheme.gratitude.color,
                 ),
                 AdminStatCard(
                   icon: CupertinoIcons.smiley,
                   value: '${user.logCount}',
                   label: 'Emotion logs',
-                  accent: const Color(0xFFC3B1F0),
+                  accent: HiSixTheme.mindfulness.color,
                 ),
                 AdminStatCard(
                   icon: CupertinoIcons.calendar,
@@ -128,7 +134,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                       ? 'Never'
                       : DateLabels.isoDate(lastActive),
                   label: 'Last active',
-                  accent: const Color(0xFFA8DDF7),
+                  accent: HiSixTheme.apology.color,
                 ),
               ],
             ),
@@ -166,7 +172,10 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                   children: [
                     for (var i = 0; i < activity.length; i++) ...[
                       if (i > 0)
-                        Container(height: 0.5, color: context.palette.separator),
+                        Container(
+                          height: 0.5,
+                          color: context.palette.separator,
+                        ),
                       ActivityTile(activity: activity[i]),
                     ],
                   ],
@@ -175,32 +184,6 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _profileHeader(AdminUser user) {
-    final role = user.role == 'super_admin' ? 'Super Admin' : 'Member';
-    return Row(
-      children: [
-        AppAvatar(name: user.displayName, size: 64),
-        const SizedBox(width: AppSpacing.lg),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(user.displayName, style: AppTextStyles.title),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  StatusBadge(status: user.status),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(role, style: AppTextStyles.caption.secondary(context)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

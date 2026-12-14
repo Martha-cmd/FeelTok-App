@@ -1,34 +1,14 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/run_with_alert.dart';
 
 class AccessDeniedScreen extends StatelessWidget {
   const AccessDeniedScreen({super.key, required this.onSignOut});
   final Future<void> Function() onSignOut;
-
-  Future<void> _signOut(BuildContext context) async {
-    try {
-      await onSignOut();
-    } catch (error) {
-      if (!context.mounted) return;
-      await showCupertinoDialog<void>(
-        context: context,
-        builder: (context) => CupertinoAlertDialog(
-          content: Text(AppException.from(error).message),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
@@ -61,7 +41,7 @@ class AccessDeniedScreen extends StatelessWidget {
                 AppButton(
                   label: 'Sign out',
                   style: AppButtonStyle.outlined,
-                  onPressed: () => _signOut(context),
+                  onPressed: () => runWithAlert(context, onSignOut),
                 ),
               ],
             ),

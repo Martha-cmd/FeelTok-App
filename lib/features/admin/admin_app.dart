@@ -4,6 +4,7 @@ import '../../core/config/dev_flags.dart';
 import '../../core/config/env.dart';
 import '../../core/styles/app_theme.dart';
 import 'admin_router.dart';
+import 'screens/setup_required_screen.dart';
 
 class AdminApp extends StatefulWidget {
   const AdminApp({super.key});
@@ -34,12 +35,7 @@ class _AdminAppState extends State<AdminApp> {
         title: 'FeelTok Admin',
         debugShowCheckedModeBanner: false,
         theme: theme,
-        home: const CupertinoPageScaffold(
-          navigationBar: CupertinoNavigationBar(middle: Text('FeelTok Admin')),
-          child: Center(
-            child: Text('The admin panel requires a configured backend.'),
-          ),
-        ),
+        home: const SetupRequiredScreen(),
       );
     }
     return CupertinoApp.router(
