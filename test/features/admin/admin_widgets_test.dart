@@ -43,6 +43,31 @@ void main() {
     expect(find.text('Suspended'), findsOneWidget);
   });
 
+  testWidgets('shows summary totals and filters members by name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: AdminUsersScreen(
+          repository: TestAdminRepository(),
+          onSignOut: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Suspended members'), findsOneWidget);
+    expect(find.text('1 registered user'), findsOneWidget);
+
+    await tester.enterText(find.byType(CupertinoSearchTextField), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Member'), findsNothing);
+    expect(find.text('No members match "xyz".'), findsOneWidget);
+
+    await tester.enterText(find.byType(CupertinoSearchTextField), 'demo');
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Member'), findsOneWidget);
+  });
+
   testWidgets('shows Access denied on a rejected request and allows sign-out', (
     tester,
   ) async {

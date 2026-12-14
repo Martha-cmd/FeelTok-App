@@ -1,6 +1,11 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/styles/app_palette.dart';
+import '../../../core/styles/app_spacing.dart';
+import '../../../core/styles/app_text_styles.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/feeltok_logo.dart';
 import '../../auth/data/auth_repository.dart';
 
 class AdminLoginScreen extends StatefulWidget {
@@ -16,6 +21,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _password = TextEditingController();
   String? _error;
   bool _busy = false;
+  bool _hidePassword = true;
 
   @override
   void dispose() {
@@ -46,55 +52,128 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    navigationBar: const CupertinoNavigationBar(middle: Text('FeelTok Admin')),
-    child: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Super Admin sign-in',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 24),
-                  CupertinoTextField(
-                    controller: _email,
-                    placeholder: 'Email',
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.username],
-                    padding: const EdgeInsets.all(14),
-                  ),
-                  const SizedBox(height: 12),
-                  CupertinoTextField(
-                    controller: _password,
-                    placeholder: 'Password',
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    padding: const EdgeInsets.all(14),
-                    onSubmitted: (_) => _signIn(),
-                  ),
-                  const SizedBox(height: 16),
-                  if (_error case final message?) Text(message),
-                  const SizedBox(height: 12),
-                  CupertinoButton.filled(
-                    onPressed: _busy ? null : _signIn,
-                    child: _busy
-                        ? const CupertinoActivityIndicator()
-                        : const Text('Sign in'),
-                  ),
-                ],
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return CupertinoPageScaffold(
+      backgroundColor: palette.background,
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('FeelTok Admin'),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(child: FeelTokLogo(color: palette.label)),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Super Admin sign-in',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.title,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'For FeelTok administrators only.',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.subhead.secondary(context),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Text('Email', style: AppTextStyles.label),
+                    const SizedBox(height: AppSpacing.sm),
+                    _field(
+                      controller: _email,
+                      placeholder: 'admin@example.com',
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.username],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text('Password', style: AppTextStyles.label),
+                    const SizedBox(height: AppSpacing.sm),
+                    _field(
+                      controller: _password,
+                      placeholder: 'Password',
+                      obscureText: _hidePassword,
+                      autofillHints: const [AutofillHints.password],
+                      onSubmitted: (_) => _signIn(),
+                      suffix: CupertinoButton(
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
+                        onPressed: () =>
+                            setState(() => _hidePassword = !_hidePassword),
+                        child: Icon(
+                          _hidePassword
+                              ? CupertinoIcons.eye
+                              : CupertinoIcons.eye_slash,
+                          size: 18,
+                          color: palette.secondaryLabel,
+                          semanticLabel: _hidePassword
+                              ? 'Show password'
+                              : 'Hide password',
+                        ),
+                      ),
+                    ),
+                    if (_error case final message?) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Text(message, style: AppTextStyles.error),
+                    ],
+                    const SizedBox(height: AppSpacing.xl),
+                    AppButton(
+                      label: 'Sign in',
+                      isLoading: _busy,
+                      onPressed: _signIn,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _field({
+    required TextEditingController controller,
+    required String placeholder,
+    TextInputType keyboardType = TextInputType.text,
+    TextInputAction textInputAction = TextInputAction.done,
+    Iterable<String>? autofillHints,
+    bool obscureText = false,
+    ValueChanged<String>? onSubmitted,
+    Widget? suffix,
+  }) {
+    final palette = context.palette;
+    return CupertinoTextField(
+      controller: controller,
+      placeholder: placeholder,
+      placeholderStyle: AppTextStyles.body.copyWith(color: palette.placeholder),
+      style: AppTextStyles.body.copyWith(color: palette.label),
+      cursorColor: palette.label,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      autofillHints: autofillHints,
+      obscureText: obscureText,
+      autocorrect: !obscureText,
+      enableSuggestions: !obscureText,
+      onSubmitted: onSubmitted,
+      suffix: suffix,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: palette.background,
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        border: Border.all(
+          color: palette.border,
+          width: AppSizes.inputBorderWidth,
+        ),
+      ),
+    );
+  }
 }
