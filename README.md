@@ -36,7 +36,7 @@ No story is marked Done yet. The screens are connected to Supabase in code (data
 | FA-4  | Create Hi Six post                    | Must     | In progress (connected to the live project, being tested) |
 | FA-5  | Feed and emotion filters              | Must     | In progress (connected to the live project, being tested) |
 | FA-13 | Invite-a-friend (one single-use code per member) | Could | In progress (connected to the live project, being tested) |
-| FA-11 | Super Admin panel                     | Must     | Not started (database rules only, no admin screens) |
+| FA-11 | Super Admin panel                     | Must     | Admin login, registered users and user activity screens implemented; separate admin-site deployment and live role verification pending |
 | FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (connected to the live project, being tested) |
 | FA-9  | Emotions Index Dashboard              | Should   | In progress (connected to the live project, being tested) |
 | FA-10 | Groups and real-time chat             | Should   | In progress (connected with real-time chat, being tested with two accounts) |
@@ -133,7 +133,7 @@ Netlify can build and publish the app on every push to GitHub. `netlify.toml` an
 
 Everyone who opens the site shares the one real database, so use made-up content.
 
-For the admin panel, make a second Netlify site from the same repo with the same three environment variables plus `FLUTTER_TARGET` set to `lib/main_admin.dart`, and add its address to the Supabase redirect URLs.
+The Super Admin panel is a separate web app, so it does not appear as a tab in the regular mobile app. To publish it, create a second Netlify site from the same repo and `main` branch. Set its Netlify configuration file to `netlify.admin.toml`; this builds `lib/main_admin.dart` instead of the regular app. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `MOCK_BACKEND=false` to that site's environment variables, deploy it, then add its address to Supabase under **Authentication > URL Configuration > Redirect URLs**. Share the resulting admin-site address only with the project team. Never add a Supabase service-role key to Netlify's client-side build variables.
 
 When the app runs on made-up data (`MOCK_BACKEND` true or missing), a red "DEMO DATA" ribbon shows in the corner of every screen.
 

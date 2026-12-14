@@ -1,0 +1,11 @@
+[build]
+command = "bash scripts/netlify_build.sh"
+publish = "build/web"
+
+[build.environment]
+FLUTTER_TARGET = "lib/main_admin.dart"
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
