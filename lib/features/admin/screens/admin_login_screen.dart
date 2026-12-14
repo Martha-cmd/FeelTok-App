@@ -5,8 +5,10 @@ import '../../../core/styles/app_palette.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../core/styles/app_text_styles.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/app_text_field.dart';
 import '../../../widgets/feeltok_logo.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../auth/domain/validators.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key, required this.auth});
@@ -17,11 +19,11 @@ class AdminLoginScreen extends StatefulWidget {
 }
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
   String? _error;
   bool _busy = false;
-  bool _hidePassword = true;
 
   @override
   void dispose() {
@@ -31,19 +33,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   }
 
   Future<void> _signIn() async {
-    if (_busy) return;
-    final email = _email.text.trim();
-    final password = _password.text;
-    if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Enter your email and password.');
-      return;
-    }
+    if (_busy || !_formKey.currentState!.validate()) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await widget.auth.signIn(email: email, password: password);
+      await widget.auth.signIn(
+        email: _email.text.trim(),
+        password: _password.text,
+      );
     } catch (error) {
       if (mounted) setState(() => _error = AppException.from(error).message);
     } finally {
@@ -83,38 +82,31 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       style: AppTextStyles.subhead.secondary(context),
                     ),
                     const SizedBox(height: AppSpacing.xxl),
-                    Text('Email', style: AppTextStyles.label),
-                    const SizedBox(height: AppSpacing.sm),
-                    _field(
-                      controller: _email,
-                      placeholder: 'admin@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.username],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text('Password', style: AppTextStyles.label),
-                    const SizedBox(height: AppSpacing.sm),
-                    _field(
-                      controller: _password,
-                      placeholder: 'Password',
-                      obscureText: _hidePassword,
-                      autofillHints: const [AutofillHints.password],
-                      onSubmitted: (_) => _signIn(),
-                      suffix: CupertinoButton(
-                        padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        onPressed: () =>
-                            setState(() => _hidePassword = !_hidePassword),
-                        child: Icon(
-                          _hidePassword
-                              ? CupertinoIcons.eye
-                              : CupertinoIcons.eye_slash,
-                          size: 18,
-                          color: palette.secondaryLabel,
-                          semanticLabel: _hidePassword
-                              ? 'Show password'
-                              : 'Hide password',
-                        ),
+                    Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppTextField(
+                            controller: _email,
+                            label: 'Email',
+                            placeholder: 'admin@example.com',
+                            validator: Validators.email,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.username],
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          AppTextField(
+                            controller: _password,
+                            label: 'Password',
+                            placeholder: 'Password',
+                            validator: Validators.requiredPassword,
+                            isPassword: true,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            onSubmitted: (_) => _signIn(),
+                          ),
+                        ],
                       ),
                     ),
                     if (_error case final message?) ...[
@@ -132,46 +124,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _field({
-    required TextEditingController controller,
-    required String placeholder,
-    TextInputType keyboardType = TextInputType.text,
-    TextInputAction textInputAction = TextInputAction.done,
-    Iterable<String>? autofillHints,
-    bool obscureText = false,
-    ValueChanged<String>? onSubmitted,
-    Widget? suffix,
-  }) {
-    final palette = context.palette;
-    return CupertinoTextField(
-      controller: controller,
-      placeholder: placeholder,
-      placeholderStyle: AppTextStyles.body.copyWith(color: palette.placeholder),
-      style: AppTextStyles.body.copyWith(color: palette.label),
-      cursorColor: palette.label,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      autofillHints: autofillHints,
-      obscureText: obscureText,
-      autocorrect: !obscureText,
-      enableSuggestions: !obscureText,
-      onSubmitted: onSubmitted,
-      suffix: suffix,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: 12,
-      ),
-      decoration: BoxDecoration(
-        color: palette.background,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        border: Border.all(
-          color: palette.border,
-          width: AppSizes.inputBorderWidth,
         ),
       ),
     );

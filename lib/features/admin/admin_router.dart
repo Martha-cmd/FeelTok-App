@@ -8,6 +8,7 @@ import '../../core/network/supabase_service.dart';
 import '../auth/data/auth_repository.dart';
 import 'data/admin_repository.dart';
 import 'data/admin_user.dart';
+import 'screens/access_check_screen.dart';
 import 'screens/access_denied_screen.dart';
 import 'screens/admin_login_screen.dart';
 import 'screens/admin_user_detail_screen.dart';
@@ -54,28 +55,13 @@ class AdminRouter {
       ),
       GoRoute(
         path: '/checking',
-        builder: (context, state) => CupertinoPageScaffold(
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('FeelTok Admin'),
-          ),
-          child: Center(
-            child: ValueListenableBuilder(
-              valueListenable: _access,
-              builder: (context, access, child) => access == _Access.error
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('We could not verify your access.'),
-                        CupertinoButton(
-                          onPressed: () => _updateUser(
-                            SupabaseService.client.auth.currentSession?.user.id,
-                            force: true,
-                          ),
-                          child: const Text('Try again'),
-                        ),
-                      ],
-                    )
-                  : const CupertinoActivityIndicator(),
+        builder: (context, state) => ValueListenableBuilder(
+          valueListenable: _access,
+          builder: (context, access, child) => AccessCheckScreen(
+            hasFailed: access == _Access.error,
+            onRetry: () => _updateUser(
+              SupabaseService.client.auth.currentSession?.user.id,
+              force: true,
             ),
           ),
         ),

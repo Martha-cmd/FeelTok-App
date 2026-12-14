@@ -140,6 +140,7 @@ class _AppTextFieldBodyState extends State<_AppTextFieldBody> {
         _hidden ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
         size: 18,
         color: context.palette.secondaryLabel,
+        semanticLabel: _hidden ? 'Show password' : 'Hide password',
       ),
     );
   }
