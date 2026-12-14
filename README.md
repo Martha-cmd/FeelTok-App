@@ -133,7 +133,7 @@ Netlify can build and publish the app on every push to GitHub. `netlify.toml` an
 
 Everyone who opens the site shares the one real database, so use made-up content.
 
-The Super Admin panel is a separate web app, so it does not appear as a tab in the regular mobile app. To publish it, create a second Netlify site from the same repo and `main` branch. Set its Netlify configuration file to `netlify.admin.toml`; this builds `lib/main_admin.dart` instead of the regular app. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `MOCK_BACKEND=false` to that site's environment variables, deploy it, then add its address to Supabase under **Authentication > URL Configuration > Redirect URLs**. Share the resulting admin-site address only with the project team. Never add a Supabase service-role key to Netlify's client-side build variables.
+The Super Admin panel is a separate web app, so it does not appear as a tab in the regular mobile app. To publish it, create a second Netlify site from the same repo and `main` branch. Set `FLUTTER_TARGET` to `lib/main_admin.dart` in that site's environment variables; this builds the Admin entry point instead of the regular app. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `MOCK_BACKEND=false`, deploy it, then add its address to Supabase under **Authentication > URL Configuration > Redirect URLs**. Share the resulting admin-site address only with the project team. Never add a Supabase service-role key to Netlify's client-side build variables.
 
 When the app runs on made-up data (`MOCK_BACKEND` true or missing), a red "DEMO DATA" ribbon shows in the corner of every screen.
 
