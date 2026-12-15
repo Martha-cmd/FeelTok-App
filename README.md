@@ -36,7 +36,7 @@ No story is marked Done yet. The screens are connected to Supabase in code (data
 | FA-4  | Create Hi Six post                    | Must     | In progress (connected to the live project, being tested) |
 | FA-5  | Feed and emotion filters              | Must     | In progress (connected to the live project, being tested) |
 | FA-13 | Invite-a-friend (one single-use code per member) | Could | In progress (connected to the live project, being tested) |
-| FA-11 | Super Admin panel                     | Must     | Admin login, registered users and user activity screens implemented; separate admin-site deployment and live role verification pending |
+| FA-11 | Super Admin panel                     | Must     | Admin login, registered users and user activity screens built and deployed as a separate admin site (connected to the live project, being tested) |
 | FA-6  | Happiness Calendar and Emotions Block | Should   | In progress (connected to the live project, being tested) |
 | FA-9  | Emotions Index Dashboard              | Should   | In progress (connected to the live project, being tested) |
 | FA-10 | Groups and real-time chat             | Should   | In progress (connected with real-time chat, being tested with two accounts) |
@@ -197,7 +197,7 @@ feeltok/
   docs/                  (planned) design, evidence per sprint
 ```
 
-A widget used by one feature lives in that feature's `widget/` folder, for example `features/auth/widget/`. A widget used by more than one feature lives in `lib/widgets/`. `main_admin.dart` (the Super Admin entry point) will be added with FA-11.
+A widget used by one feature lives in that feature's `widget/` folder, for example `features/auth/widget/`. A widget used by more than one feature lives in `lib/widgets/`. `main_admin.dart` is the Super Admin entry point (FA-11).
 
 ## Design
 
